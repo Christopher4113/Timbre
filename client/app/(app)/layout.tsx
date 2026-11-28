@@ -4,6 +4,7 @@ import { AppNav } from "@/components/app-nav";
 import { Wordmark } from "@/components/wordmark";
 import { auth } from "@/lib/auth";
 import { requireConsentedUser } from "@/lib/session";
+import { btnInk } from "@/lib/ui";
 
 async function signOut() {
   "use server";
@@ -17,19 +18,16 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireConsentedUser();
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b border-line">
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-y-3 px-4 py-4 sm:px-8">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Wordmark />
-            <AppNav />
-          </div>
-          <form action={signOut} className="flex items-center gap-4 text-sm text-muted">
-            <span className="hidden sm:inline">{user.email}</span>
-            <button type="submit" className="cursor-pointer rounded-[10px] border border-line px-3 py-1.5 text-ink hover:bg-surface">Sign out</button>
+      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6 sm:pt-4">
+        <div className="mx-auto flex max-w-[1200px] items-center gap-3 rounded-full border border-white/70 bg-white/80 py-1.5 pl-5 pr-1.5 shadow-soft backdrop-blur-xl">
+          <Wordmark className="shrink-0" />
+          <AppNav />
+          <form action={signOut} className="shrink-0">
+            <button type="submit" title={`Signed in as ${user.email}`} className={btnInk}>Sign out</button>
           </form>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-8">{children}</main>
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-28 pt-10 sm:px-8 sm:pt-16">{children}</main>
     </div>
   );
 }

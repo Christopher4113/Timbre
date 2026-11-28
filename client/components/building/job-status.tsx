@@ -3,9 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Waveform } from "@/components/waveform";
 import { btnPrimary } from "@/lib/ui";
 
 type Job = { status: "running" | "done" | "failed"; error?: string | null };
+
+// Stage labels advance on elapsed time; the job API reports only running, done or failed.
+const STAGES = [
+  { label: "Listening to how you speak", until: 20 },
+  { label: "Reading how you write", until: 40 },
+  { label: "Writing your voice profile", until: Infinity },
+];
 
 export function JobStatus({ jobId }: { jobId: string }) {
   const router = useRouter();
@@ -38,19 +46,35 @@ export function JobStatus({ jobId }: { jobId: string }) {
 
   if (job.status === "failed") {
     return (
-      <div role="alert" className="space-y-4">
-        <p className="text-ink">{job.error ?? "Something went wrong."}</p>
+      <div role="alert" className="mt-8 space-y-5">
+        <p className="font-medium text-ink">{job.error ?? "Something went wrong."}</p>
         <Link href="/samples" className={btnPrimary}>Back to samples</Link>
       </div>
     );
   }
 
+  const active = job.status === "done" ? STAGES.length : STAGES.findIndex((s) => seconds < s.until);
+
   return (
-    <div role="status" aria-live="polite" className="flex items-baseline gap-4">
-      <p className="text-ink">
-        {job.status === "done" ? "Done. Opening your profile…" : seconds < 25 ? "Reading your writing…" : seconds < 50 ? "Merging what we found…" : "Still working…"}
+    <div role="status" aria-live="polite" className="mt-8 space-y-6">
+      <Waveform bars={36} className="mx-auto h-16 w-64" />
+      <ol className="mx-auto w-fit space-y-2.5 text-left">
+        {STAGES.map((s, i) => (
+          <li key={s.label} className={`flex items-center gap-3 text-[15px] ${i < active ? "text-muted" : i === active ? "font-semibold text-ink" : "text-faint"}`}>
+            <span
+              aria-hidden
+              className={`grid size-5 place-items-center rounded-full text-[11px] text-white ${i < active ? "bg-moss" : i === active ? "bg-ember-gradient" : "border border-line bg-surface"}`}
+            >
+              {i < active ? "✓" : ""}
+            </span>
+            {s.label}
+            <span className="sr-only">{i < active ? "done" : i === active ? "in progress" : "waiting"}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="font-mono text-[13px] tabular-nums text-muted">
+        {job.status === "done" ? "Done. Opening your profile…" : `${seconds}s`}
       </p>
-      <span className="font-mono text-[13px] tabular-nums text-muted">{seconds}s</span>
     </div>
   );
 }
