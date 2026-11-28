@@ -18,5 +18,5 @@ export function proxy(req: NextRequest) {
 
 export const config = {
   // Everything except the landing page, Next internals and static files.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|ico|webp|txt)$|$).+)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:svg|png|jpg|ico|webp|txt)$|$).+)"],
 };
