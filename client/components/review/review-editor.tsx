@@ -90,7 +90,7 @@ export function ReviewEditor({ initial, version }: { initial: VoiceProfile; vers
 
       {rules.length === 0 && <p className="text-muted">You deleted every rule. Save to keep it that way, or discard to get them back.</p>}
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-line bg-paper/95 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 border-t border-line bg-paper">
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
           <p role="status" className={`text-sm ${message?.kind === "error" ? "text-ember" : "text-muted"}`}>
             {message?.text ?? (dirty ? "Unsaved changes" : `Version ${saved.version}`)}
@@ -145,7 +145,7 @@ function RuleCard(props: {
 
       <ul aria-label="Evidence from your own words" className="mt-3 space-y-1.5">
         {r.evidence.map((q) => (
-          <li key={q} className="border-l-2 border-ember/50 pl-3 font-mono text-[13px] text-muted">&ldquo;{q}&rdquo;</li>
+          <li key={q} className="border-l border-line pl-3 font-mono text-[13px] text-muted">&ldquo;{q}&rdquo;</li>
         ))}
       </ul>
 
@@ -163,6 +163,6 @@ function RuleCard(props: {
 }
 
 function ConfidenceBadge({ level }: { level: Rule["confidence"] }) {
-  const tone = level === "high" ? "border-moss/40 text-moss" : level === "medium" ? "border-line text-ink" : "border-line text-muted";
-  return <span className={`whitespace-nowrap rounded-full border px-2 py-0.5 ${tone}`}>{level} confidence</span>;
+  const tone = level === "high" ? "text-moss" : level === "medium" ? "text-ink" : "text-muted";
+  return <span className={`whitespace-nowrap ${tone}`}>· {level} confidence</span>;
 }

@@ -108,11 +108,11 @@ export function Playground() {
             <article
               key={side}
               aria-label={`Draft ${i ? "B" : "A"}`}
-              className={`${card} flex flex-col p-5 ${isPicked ? "border-2 border-ember" : picked ? "opacity-60" : ""}`}
+              className={`${card} flex flex-col p-5 ${isPicked ? "border-ink" : picked ? "opacity-60" : ""}`}
             >
               <div className="flex items-center justify-between text-[13px] text-muted">
                 <span>Draft {i ? "B" : "A"}</span>
-                {isPicked && <span className="text-ember">Your pick</span>}
+                {isPicked && <span className="font-medium text-ink">Your pick</span>}
               </div>
               <p className="mt-3 flex-1 whitespace-pre-wrap text-[15px] leading-relaxed text-ink">{result[side]}</p>
               {!picked && (

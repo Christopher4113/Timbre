@@ -46,13 +46,11 @@ export function JobStatus({ jobId }: { jobId: string }) {
   }
 
   return (
-    <div role="status" aria-live="polite" className="space-y-3">
-      <div className="h-1.5 w-full max-w-md overflow-hidden rounded-full bg-line">
-        <div className="h-full animate-pulse rounded-full bg-ember" style={{ width: `${Math.min(95, 10 + seconds * 1.4)}%` }} />
-      </div>
-      <p className="text-muted">
-        {job.status === "done" ? "Done. Opening your profile..." : seconds < 25 ? "Reading your writing..." : seconds < 50 ? "Merging what we found..." : "Almost there..."}
+    <div role="status" aria-live="polite" className="flex items-baseline gap-4">
+      <p className="text-ink">
+        {job.status === "done" ? "Done. Opening your profile…" : seconds < 25 ? "Reading your writing…" : seconds < 50 ? "Merging what we found…" : "Still working…"}
       </p>
+      <span className="font-mono text-[13px] tabular-nums text-muted">{seconds}s</span>
     </div>
   );
 }
