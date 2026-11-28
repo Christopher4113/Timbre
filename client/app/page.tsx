@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { SignInForm } from "@/components/sign-in-form";
 import { Waveform } from "@/components/waveform";
 import { Wordmark } from "@/components/wordmark";
 import { btnSecondary, card, chip } from "@/lib/ui";
@@ -41,7 +40,7 @@ const privacy = [
 ];
 
 export default async function Home({ searchParams }: PageProps<"/">) {
-  const { signin, deleted } = await searchParams;
+  const { deleted } = await searchParams;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -53,7 +52,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <a href="#demo" className="rounded-full px-3.5 py-2 hover:bg-chip hover:text-ink">Blind test</a>
             <a href="#privacy" className="rounded-full px-3.5 py-2 hover:bg-chip hover:text-ink">Privacy</a>
           </nav>
-          <Link href="#start" className="inline-flex min-h-10 items-center rounded-full bg-ember-deep px-5 text-sm font-bold text-white transition-shadow hover:shadow-glow-ember">
+          <Link href="/login" className="inline-flex min-h-10 items-center rounded-full bg-ember-deep px-5 text-sm font-bold text-white transition-shadow hover:shadow-glow-ember">
             Sign in
           </Link>
         </div>
@@ -65,9 +64,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <div aria-hidden className="mesh-ember pointer-events-none absolute -top-40 right-[-20%] h-[640px] w-[80%] rounded-full opacity-30 blur-3xl" />
           <div className="relative mx-auto grid w-full max-w-[1200px] items-center gap-12 px-4 pb-20 pt-14 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:pb-28 lg:pt-24">
             <div className="animate-fade-up">
-              {(deleted || signin) && (
+              {deleted && (
                 <p role="status" className="mb-8 w-fit rounded-full border border-line bg-surface px-4 py-2 text-sm text-muted">
-                  {deleted ? "Your account and all its data are deleted." : "Sign in to continue."}
+                  Your account and all its data are deleted.
                 </p>
               )}
               <h1 className="font-display text-[56px] font-bold leading-[0.95] tracking-[-0.045em] text-ink sm:text-[88px] xl:text-[104px]">
@@ -77,10 +76,16 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 A ten-minute conversation and a few things you wrote teach any AI your voice. Read every rule, edit it, and take it into ChatGPT, Claude and the tools you already use.
               </p>
               <div id="start" className="mt-10 scroll-mt-28 space-y-4">
-                <SignInForm id="hero" />
+                <form action="/signup" className="w-full max-w-lg">
+                  <div className="flex flex-col gap-2 rounded-[30px] border border-line bg-surface p-1.5 shadow-soft transition-shadow focus-within:border-ember-500 focus-within:ring-4 focus-within:ring-ember-500/15 sm:flex-row sm:rounded-full">
+                    <label htmlFor="hero-email" className="sr-only">Email</label>
+                    <input id="hero-email" name="email" type="email" maxLength={254} autoComplete="email" placeholder="you@example.com" className="min-h-12 flex-1 rounded-full bg-transparent px-5 text-ink placeholder:text-faint focus:outline-none" />
+                    <button type="submit" className="min-h-12 cursor-pointer rounded-full bg-ember-deep px-6 font-bold text-white transition-[box-shadow,transform] hover:shadow-glow-ember active:scale-[0.98]">Find your voice</button>
+                  </div>
+                </form>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-1">
                   <a href="#how" className={btnSecondary}>See how it works</a>
-                  <p className="text-[13px] text-muted">No password. Free while we test. About 20 minutes.</p>
+                  <p className="text-[13px] text-muted">Email, Google or GitHub. Free while we test. About 20 minutes.</p>
                 </div>
               </div>
             </div>

@@ -12,10 +12,10 @@ export async function getUser() {
   return session?.user ?? null;
 }
 
-/** Pages: signed in, else back to the landing page. */
+/** Pages: signed in, else to the login page. */
 export async function requireUser() {
   const user = await getUser();
-  if (!user) redirect("/?signin=1");
+  if (!user) redirect("/login");
   return user;
 }
 
@@ -46,7 +46,7 @@ export async function apiUser(bucket?: LimitBucket) {
   return { user } as const;
 }
 
-/** Name used in exports ("How {name} writes"). Magic-link users may not have one yet. */
+/** Name used in exports ("How {name} writes"). OAuth profiles may come without one. */
 export function displayName(user: { name?: string | null; email: string }) {
   const n = user.name?.trim();
   if (n) return n;
