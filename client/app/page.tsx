@@ -135,14 +135,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </dl>
           </div>
         </section>
-
-        {/* Closing CTA */}
-        <section className="border-t border-line">
-          <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-4 py-20 sm:px-8">
-            <h2 className="font-display text-[28px] font-normal tracking-[-0.01em] text-ink sm:text-[36px]">Twenty minutes to a profile you can take anywhere.</h2>
-            <SignInForm id="footer" />
-          </div>
-        </section>
       </main>
 
       <footer className="border-t border-line">
