@@ -36,7 +36,7 @@ export default async function OnboardingPage() {
         {steps.map((s, i) => {
           const body = (
             <>
-              <span className="font-mono text-[13px] text-ember">{String(i + 1).padStart(2, "0")}</span>
+              <span className="w-5 font-display text-xl text-muted">{i + 1}</span>
               <div className="flex-1">
                 <p className="font-medium text-ink">{s.title}</p>
                 <p className="text-sm text-muted">{s.detail}</p>

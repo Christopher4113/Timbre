@@ -30,7 +30,7 @@ function SampleForm(props: { action: (f: FormData) => void; pending: boolean; di
           {CONTEXTS.map(([value, label], i) => (
             <label key={value} className="cursor-pointer">
               <input type="radio" name="context" value={value} defaultChecked={i === 0} className="peer sr-only" />
-              <span className="inline-block rounded-full border border-line px-3.5 py-1.5 text-sm text-muted peer-checked:border-ember peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-ember">
+              <span className="inline-block rounded-[8px] border border-line px-3.5 py-1.5 text-sm text-muted peer-checked:border-ember peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-ember">
                 {label}
               </span>
             </label>

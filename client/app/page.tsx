@@ -3,10 +3,10 @@ import { SignInForm } from "@/components/sign-in-form";
 import { Wordmark } from "@/components/wordmark";
 
 const steps = [
-  { n: "01", title: "Talk for ten minutes", body: "A voice agent walks you through a few everyday situations: introducing yourself, explaining something, disagreeing, telling a story. It listens for how you reason, not how you sound." },
-  { n: "02", title: "Paste what you wrote", body: "Three to ten real pieces: an email, a cover letter, a Slack message. Tag each one so Timbre knows the context." },
-  { n: "03", title: "Read every rule", body: "Each rule shows the quotes it came from and how sure we are. Keep it, rewrite it or delete it. Nothing is hidden." },
-  { n: "04", title: "Take it with you", body: "Download a SKILL.md for Claude, or copy a block into ChatGPT custom instructions. Your voice, wherever you write." },
+  { n: "1", title: "Talk for ten minutes", body: "A voice agent walks you through a few everyday situations: introducing yourself, explaining something, disagreeing, telling a story. It listens for how you reason, not how you sound." },
+  { n: "2", title: "Paste what you wrote", body: "Three to ten real pieces: an email, a cover letter, a Slack message. Tag each one so Timbre knows the context." },
+  { n: "3", title: "Read every rule", body: "Each rule shows the quotes it came from and how sure we are. Keep it, rewrite it or delete it. Nothing is hidden." },
+  { n: "4", title: "Take it with you", body: "Download a SKILL.md for Claude, or copy a block into ChatGPT custom instructions. Your voice, wherever you write." },
 ];
 
 const privacy = [
@@ -43,7 +43,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               </p>
             )}
             <h1 className="font-display text-[40px] font-normal leading-[1.05] tracking-[-0.02em] text-ink sm:text-[64px]">
-              Teach AI how you write. <span className="text-ember">Once.</span>
+              Teach AI how you write. Once.
             </h1>
             <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-muted sm:text-[19px]">
               A ten-minute voice interview and a few things you have written. Timbre turns them into a voice profile you can read, edit and take into ChatGPT, Claude and the other tools you already use.
@@ -59,12 +59,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <article className="rounded-[14px] border border-line bg-surface p-6">
               <div className="flex items-center justify-between text-[13px] text-muted">
                 <span>Outreach · from speech + writing</span>
-                <span className="whitespace-nowrap rounded-full border border-moss/40 px-2.5 py-0.5 text-moss">high confidence</span>
+                <span className="whitespace-nowrap text-moss">high confidence</span>
               </div>
               <p className="mt-3 font-display text-2xl leading-snug text-ink">Lead with the reason you are reaching out.</p>
               <ul className="mt-4 space-y-2 font-mono text-[13px] text-muted">
-                <li className="border-l-2 border-ember/60 pl-3">&ldquo;I&rsquo;m reaching out because your post on onboarding hit home&rdquo;</li>
-                <li className="border-l-2 border-ember/60 pl-3">&ldquo;so the reason I&rsquo;m calling is, basically&hellip;&rdquo;</li>
+                <li className="border-l border-line pl-3">&ldquo;I&rsquo;m reaching out because your post on onboarding hit home&rdquo;</li>
+                <li className="border-l border-line pl-3">&ldquo;so the reason I&rsquo;m calling is, basically&hellip;&rdquo;</li>
               </ul>
             </article>
 
@@ -75,10 +75,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   I hope this email finds you well. I wanted to take a moment to introduce myself and explore potential synergies&hellip;
                 </p>
               </figure>
-              <figure className="rounded-[14px] border-2 border-ember bg-surface p-5">
+              <figure className="rounded-[14px] border border-ink bg-surface p-5">
                 <figcaption className="flex justify-between text-[13px] text-muted">
                   <span>Draft B</span>
-                  <span className="text-ember">picked</span>
+                  <span className="font-medium text-ink">picked</span>
                 </figcaption>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink">
                   Hi Priya, I&rsquo;m reaching out because your onboarding post described exactly the problem I spent last year on.
@@ -95,7 +95,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <ol className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
               {steps.map((s) => (
                 <li key={s.n}>
-                  <span className="font-mono text-[13px] text-ember">{s.n}</span>
+                  <span className="font-display text-3xl text-muted">{s.n}</span>
                   <h3 className="mt-2 text-lg font-medium text-ink">{s.title}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-muted">{s.body}</p>
                 </li>
