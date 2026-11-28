@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Waveform } from "@/components/waveform";
 import { Wordmark } from "@/components/wordmark";
+import { getUser } from "@/lib/session";
 import { btnSecondary, card, chip } from "@/lib/ui";
 
 const steps = [
@@ -40,6 +42,8 @@ const privacy = [
 ];
 
 export default async function Home({ searchParams }: PageProps<"/">) {
+  // Signed-in users go to the app. DB check, not the cookie, so a stale cookie still sees the landing page.
+  if (await getUser()) redirect("/consent");
   const { deleted } = await searchParams;
 
   return (

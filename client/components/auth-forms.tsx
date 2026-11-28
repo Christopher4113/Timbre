@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { btnPrimary, btnSecondary, errorText, field } from "@/lib/ui";
@@ -18,11 +17,9 @@ function messageFor(error: NonNullable<AuthError>, fallback: string) {
 
 function useAuthForm() {
   const [state, setState] = useState<State>({ kind: "idle" });
-  const router = useRouter();
-  const enterApp = () => {
-    router.push(AFTER_AUTH);
-    router.refresh();
-  };
+  // Full load that replaces this history entry: Back can't restore the auth form
+  // from the client router cache, and the server sees the new session cookie.
+  const enterApp = () => window.location.replace(AFTER_AUTH);
   async function run(call: () => Promise<{ error: AuthError }>, fallback: string, onOk: () => void) {
     setState({ kind: "busy" });
     const { error } = await call();
