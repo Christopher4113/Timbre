@@ -1,6 +1,8 @@
 # Timbre Brand Guidelines v0.1
 
 > Last updated: 2026-11-25 · Status: Draft (working name)
+>
+> Visuals (color, type, components, motion) are superseded by [design-instructions.md](design-instructions.md). Voice and tone below still apply.
 
 Timbre is the quality that makes one voice sound different from another at the same pitch. The brand should feel like that: warm, specific, human. Paper and ink, not neon and glass.
 

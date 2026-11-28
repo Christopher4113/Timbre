@@ -1,53 +1,155 @@
 @import "tailwindcss";
 
-:root {
-  --paper: #f6f3ec;
-  --surface: #fffdf8;
-  --ink: #1b1a17;
-  --muted: #5f5a50;
-  --line: #e3ddd0;
-  --ember: #b8432c;
-  --ember-ink: #fffdf8;
-  --moss: #3f6b4e;
-}
+/* Tokens from docs/design-instructions.md. Light only: the design defines no dark palette. */
+@theme {
+  --color-paper: #fbf7f2;
+  --color-surface: #ffffff;
+  --color-ink: #121216;
+  --color-ink-950: #0b0b10;
+  --color-ink-800: #1a1a22;
+  --color-muted: #55535c;
+  --color-faint: #8c8a93;
+  --color-line: #ece7e1;
+  --color-tray: #f6f4f1;
+  --color-chip: #f3f0ec;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #15130f;
-    --surface: #1e1b16;
-    --ink: #f1ece2;
-    --muted: #a39c8e;
-    --line: #2e2a23;
-    --ember: #e0775e;
-    --ember-ink: #15130f;
-    --moss: #86b394;
-  }
+  --color-ember-50: #fff6f1;
+  --color-ember-500: #ff5a36;
+  --color-ember-700: #d93a17;
+  /* Small ember text on light surfaces. #d93a17 is 4.3:1 on paper, this is 5.2:1. */
+  --color-ember-800: #c2340f;
+  --color-ember-pink: #ff2e7e;
+  --color-ember-peach: #ffb38a;
+
+  --color-dusk-50: #f4f2ff;
+  --color-dusk-500: #6d4aff;
+  --color-dusk-cyan: #22d3ee;
+  --color-dusk-lilac: #b9a8ff;
+
+  --color-acid-400: #d4ff3a;
+  --color-acid-600: #a8e61d;
+
+  --color-moss: #3f6b4e;
+
+  --radius-card: 28px;
+  --radius-panel: 36px;
+
+  --shadow-soft: 0 1px 2px rgb(18 18 22 / 0.04), 0 8px 24px rgb(18 18 22 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(18 18 22 / 0.05), 0 18px 40px rgb(18 18 22 / 0.1);
+  --shadow-glow-ember: 0 10px 40px rgb(255 90 54 / 0.35);
+  --shadow-glow-dusk: 0 10px 40px rgb(109 74 255 / 0.3);
+  --shadow-glow-acid: 0 0 32px rgb(212 255 58 / 0.45);
+
+  --animate-fade-up: fade-up 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-breathe: breathe 3s ease-in-out infinite;
+  --animate-wave: wave 1.4s ease-in-out infinite;
+  --animate-mesh: mesh-drift 18s ease-in-out infinite alternate;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-surface: var(--surface);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-ember: var(--ember);
-  --color-ember-ink: var(--ember-ink);
-  --color-moss: var(--moss);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui;
+  --font-mono: var(--font-geist-mono), ui-monospace;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui;
 }
 
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes breathe {
+  50% { transform: scale(1.04); }
+}
+@keyframes wave {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+@keyframes mesh-drift {
+  to { background-position: 100% 60%; }
+}
+
+/* Decorative gradient, per the design doc. */
+@utility bg-ember-gradient {
+  background-image: linear-gradient(135deg, #ff5a36, #ff2e7e);
+}
+/* Button gradient: a deeper ember so white text passes AA (4.6:1 and 5.2:1). */
+@utility bg-ember-deep {
+  background-image: linear-gradient(135deg, #d93a17, #d4145f);
+}
+@utility bg-dusk-gradient {
+  background-image: linear-gradient(135deg, #6d4aff, #22d3ee);
+}
+@utility bg-acid-gradient {
+  background-image: linear-gradient(135deg, #d4ff3a, #a8e61d);
+}
+@utility text-ember-gradient {
+  background-image: linear-gradient(135deg, #ff5a36, #ff2e7e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Grain sits above the element's background and below its content. */
+.grain { position: relative; isolation: isolate; }
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: url("/assets/grain-tile.webp");
+  background-size: 256px;
+  mix-blend-mode: overlay;
+}
+
+.mesh-ember {
+  background:
+    radial-gradient(40% 50% at 20% 40%, #ff5a36 0%, transparent 70%),
+    radial-gradient(35% 45% at 75% 30%, #ff2e7e 0%, transparent 70%),
+    radial-gradient(40% 50% at 55% 90%, #ffb38a 0%, transparent 70%),
+    #fbf7f2;
+  background-size: 140% 140%;
+  animation: mesh-drift 18s ease-in-out infinite alternate;
+}
+
+/* 1px ember gradient border via mask. .ring-ember is always on, .ring-ember-hover fades in. */
+.ring-ember, .ring-ember-hover { position: relative; }
+.ring-ember::before, .ring-ember-hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, #ff5a36, #ff2e7e);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 200ms;
+}
+.ring-ember-hover::before { opacity: 0; }
+.ring-ember-hover:hover::before { opacity: 1; }
+
+/* Section entry as the section scrolls into view. Browsers without scroll timelines show it static. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+html { color-scheme: light; }
+
 body {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--ember);
+  outline: 2px solid var(--color-ember-700);
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

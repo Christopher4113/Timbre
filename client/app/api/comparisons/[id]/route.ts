@@ -38,5 +38,6 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/comparisons/[i
     patch.editDistance = editDistance(winner, body.data.editedText);
   }
   await updateComparison(auth.user.id, row.id, patch);
-  return Response.json({ ok: true, editDistance: patch.editDistance });
+  // `picked` (baseline or profile) lets the client reveal which draft used the profile.
+  return Response.json({ ok: true, editDistance: patch.editDistance, picked });
 }

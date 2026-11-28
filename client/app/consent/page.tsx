@@ -4,6 +4,7 @@ import { Wordmark } from "@/components/wordmark";
 import { deleteAccountAction } from "@/app/(app)/settings/actions";
 import { getLatestConsent, recordConsent } from "@/lib/db/queries";
 import { CONSENT_VERSION, requireUser } from "@/lib/session";
+import { btnPrimary, card, chip, h1, tray } from "@/lib/ui";
 
 const SCOPES = {
   recording: "Timbre records a voice interview of about 10 minutes. Audio is used only for live transcription and is never stored.",
@@ -11,6 +12,13 @@ const SCOPES = {
   modelProviders: "Your transcript and writing samples are sent to an AI model provider (Anthropic or OpenAI) to build your profile and to write playground drafts.",
   retention: "Transcripts, samples and profiles stay until you delete them. You can delete each one, or your whole account, from settings.",
 } as const;
+
+const TITLES: Record<keyof typeof SCOPES, string> = {
+  recording: "Recording",
+  transcription: "Transcription",
+  modelProviders: "Model providers",
+  retention: "Retention",
+};
 
 async function accept() {
   "use server";
@@ -24,25 +32,29 @@ export default async function ConsentPage() {
   if ((await getLatestConsent(user.id))?.version === CONSENT_VERSION) redirect("/onboarding");
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-8">
+    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-8">
       <Wordmark />
-      <h1 className="mt-12 font-display text-[32px] font-normal tracking-[-0.02em] text-ink sm:text-[40px]">Before we start</h1>
-      <p className="mt-3 text-muted">Here is exactly what Timbre does with your data. Version {CONSENT_VERSION}.</p>
-      <ul className="mt-8 space-y-5">
-        {Object.entries(SCOPES).map(([key, text]) => (
-          <li key={key} className="rounded-[14px] border border-line bg-surface p-5 leading-relaxed text-ink">{text}</li>
+      <div className="animate-fade-up mt-14 space-y-4">
+        <span className={chip}>{`// consent v${CONSENT_VERSION} //`}</span>
+        <h1 className={h1}>Before we start</h1>
+        <p className="text-[17px] text-muted">Here is exactly what Timbre does with your data.</p>
+      </div>
+      <ul className={`${tray} mt-10 grid gap-3 sm:grid-cols-2`}>
+        {(Object.keys(SCOPES) as (keyof typeof SCOPES)[]).map((key) => (
+          <li key={key} className={`${card} p-6`}>
+            <p className="font-semibold text-ink">{TITLES[key]}</p>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{SCOPES[key]}</p>
+          </li>
         ))}
       </ul>
-      <form action={accept} className="mt-8 space-y-5">
+      <form action={accept} className="mt-8 flex flex-wrap items-center justify-between gap-5">
         <label className="flex items-start gap-3 text-ink">
-          <input type="checkbox" name="agree" required className="mt-1 size-4 accent-[var(--ember)]" />
+          <input type="checkbox" name="agree" required className="mt-1 size-5 accent-[var(--color-ember-700)]" />
           <span>I understand and agree to the above.</span>
         </label>
-        <button type="submit" className="min-h-11 cursor-pointer rounded-[10px] bg-ember px-6 font-medium text-ember-ink hover:opacity-90">
-          Continue
-        </button>
+        <button type="submit" className={btnPrimary}>Continue</button>
       </form>
-      <div className="mt-12 border-t border-line pt-6">
+      <div className="mt-14 border-t border-line pt-6">
         <p className="mb-3 text-sm text-muted">Don&rsquo;t agree? You can delete your account and anything stored with it instead.</p>
         <ConfirmButton action={deleteAccountAction} label="Delete my account" confirm="Yes, delete everything" />
       </div>

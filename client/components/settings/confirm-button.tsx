@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
-import { btnQuiet, btnSecondary } from "@/lib/ui";
+import { btnDanger, btnQuiet, btnSecondary } from "@/lib/ui";
 
 /** Two-step destructive button: the first click asks, the second submits the server action. */
 export function ConfirmButton({ action, label, confirm }: { action: () => Promise<void>; label: string; confirm: string }) {
@@ -25,8 +25,8 @@ export function ConfirmButton({ action, label, confirm }: { action: () => Promis
 function Submit({ text }: { text: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} autoFocus className="inline-flex min-h-11 cursor-pointer items-center rounded-[10px] bg-ember px-4 font-medium text-ember-ink hover:opacity-90 disabled:opacity-50">
-      {pending ? "Deleting..." : text}
+    <button type="submit" disabled={pending} autoFocus className={btnDanger}>
+      {pending ? "Deleting…" : text}
     </button>
   );
 }

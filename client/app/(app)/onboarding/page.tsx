@@ -1,10 +1,20 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/page-header";
 import { countComparisons, countSamples, getActiveJob, getLatestInterview, getLatestProfile } from "@/lib/db/queries";
 import { MIN_SAMPLES } from "@/lib/samples";
 import { requireConsentedUser } from "@/lib/session";
-import { card, h1 } from "@/lib/ui";
+import { tray } from "@/lib/ui";
 
 type Step = { title: string; detail: string; state: "done" | "next" | "running" | "locked" | "soon"; href?: string };
+
+const LABEL: Record<Step["state"], string> = { done: "Done", next: "Start", running: "In progress", locked: "Not yet", soon: "Soon" };
+const BADGE: Record<Step["state"], string> = {
+  done: "bg-moss/10 text-moss",
+  next: "bg-ember-50 text-ember-800",
+  running: "bg-dusk-50 text-dusk-500",
+  locked: "text-faint",
+  soon: "text-faint",
+};
 
 export default async function OnboardingPage() {
   const user = await requireConsentedUser();
@@ -26,37 +36,66 @@ export default async function OnboardingPage() {
     { title: "Export", detail: "SKILL.md and ChatGPT block", state: profile ? "next" : "locked", href: profile ? "/export" : undefined },
   ];
 
-  const LABEL: Record<Step["state"], string> = { done: "Done", next: "Start", running: "In progress", locked: "Not yet", soon: "Soon" };
+  const done = steps.filter((s) => s.state === "done").length;
+  const current = steps.findIndex((s) => s.state === "next" || s.state === "running");
 
   return (
-    <div>
-      <h1 className={h1}>Your voice profile</h1>
-      <p className="mt-2 text-muted">Six steps. You can stop and come back any time.</p>
-      <ol aria-label="Onboarding progress" className={`${card} mt-10 divide-y divide-line`}>
+    <div className="space-y-12">
+      <PageHeader tag="your voice profile" title="Six steps to your voice.">
+        {done} of {steps.length} done. You can stop and come back any time.
+      </PageHeader>
+
+      <StepProgress states={steps.map((s) => s.state)} />
+
+      <ol aria-label="Onboarding progress" className={`${tray} space-y-3`}>
         {steps.map((s, i) => {
           const body = (
             <>
-              <span className="w-5 font-display text-xl text-muted">{i + 1}</span>
+              <span className={`w-8 font-display text-3xl font-bold ${s.state === "locked" ? "text-faint" : "text-ink"}`}>{i + 1}</span>
               <div className="flex-1">
-                <p className="font-medium text-ink">{s.title}</p>
+                <p className="text-lg font-semibold text-ink">{s.title}</p>
                 <p className="text-sm text-muted">{s.detail}</p>
               </div>
-              <span className={`text-[13px] ${s.state === "done" ? "text-moss" : s.state === "next" || s.state === "running" ? "text-ember" : "text-muted"}`}>
-                {LABEL[s.state]}
-              </span>
+              <span className={`whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-medium ${BADGE[s.state]}`}>{LABEL[s.state]}</span>
             </>
           );
+          const base = "flex items-center gap-5 rounded-card bg-surface px-6 py-5";
           return (
-            <li key={s.title}>
+            <li key={s.title} className="animate-fade-up" style={{ animationDelay: `${i * 60}ms` }}>
               {s.href ? (
-                <Link href={s.href} className="flex items-center gap-5 px-5 py-4 hover:bg-paper">{body}</Link>
+                <Link
+                  href={s.href}
+                  aria-current={i === current ? "step" : undefined}
+                  className={`${base} shadow-soft transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lift ${i === current ? "ring-ember" : "ring-ember-hover"}`}
+                >
+                  {body}
+                </Link>
               ) : (
-                <div className="flex items-center gap-5 px-5 py-4 opacity-70">{body}</div>
+                <div className={`${base} opacity-60`}>{body}</div>
               )}
             </li>
           );
         })}
       </ol>
+    </div>
+  );
+}
+
+function StepProgress({ states }: { states: Step["state"][] }) {
+  const lastDone = states.findLastIndex((s) => s === "done");
+  const fill = lastDone <= 0 ? 0 : (lastDone / (states.length - 1)) * 100;
+  return (
+    <div aria-hidden className="relative mx-2">
+      <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-line" />
+      <div className="absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-ember-gradient" style={{ width: `${fill}%` }} />
+      <div className="relative flex justify-between">
+        {states.map((s, i) => (
+          <span
+            key={i}
+            className={`size-4 rounded-full border-2 ${s === "done" ? "border-transparent bg-ember-gradient" : s === "next" || s === "running" ? "border-ember-500 bg-surface" : "border-line bg-surface"}`}
+          />
+        ))}
+      </div>
     </div>
   );
 }
