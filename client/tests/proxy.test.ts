@@ -6,10 +6,10 @@ const req = (path: string, cookie?: string) =>
   new NextRequest(`http://localhost${path}`, { headers: cookie ? { cookie } : {} });
 
 describe("proxy auth gate", () => {
-  it("redirects signed-out page requests to the landing page", () => {
+  it("redirects signed-out page requests to the login page", () => {
     const res = proxy(req("/onboarding"));
     expect(res.status).toBe(307);
-    expect(res.headers.get("location")).toBe("http://localhost/?signin=1");
+    expect(res.headers.get("location")).toBe("http://localhost/login");
   });
 
   it("returns 401 for signed-out API requests", () => {
@@ -17,8 +17,14 @@ describe("proxy auth gate", () => {
   });
 
   it("lets auth and webhook routes through", () => {
-    expect(proxy(req("/api/auth/sign-in/magic-link")).headers.get("x-middleware-next")).toBe("1");
+    expect(proxy(req("/api/auth/sign-in/email")).headers.get("x-middleware-next")).toBe("1");
     expect(proxy(req("/api/webhooks/elevenlabs")).headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("lets signed-out users reach the auth pages", () => {
+    for (const p of ["/login", "/signup", "/forgot-password", "/reset-password"]) {
+      expect(proxy(req(p)).headers.get("x-middleware-next")).toBe("1");
+    }
   });
 
   it("lets requests with a session cookie through", () => {

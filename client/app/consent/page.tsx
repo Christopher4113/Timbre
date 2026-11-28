@@ -4,7 +4,7 @@ import { Wordmark } from "@/components/wordmark";
 import { deleteAccountAction } from "@/app/(app)/settings/actions";
 import { getLatestConsent, recordConsent } from "@/lib/db/queries";
 import { CONSENT_VERSION, requireUser } from "@/lib/session";
-import { btnPrimary, card, chip, h1, tray } from "@/lib/ui";
+import { btnPrimary, card, h1, tray } from "@/lib/ui";
 
 const SCOPES = {
   recording: "Timbre records a voice interview of about 10 minutes. Audio is used only for live transcription and is never stored.",
@@ -35,7 +35,6 @@ export default async function ConsentPage() {
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-8">
       <Wordmark />
       <div className="animate-fade-up mt-14 space-y-4">
-        <span className={chip}>{`// consent v${CONSENT_VERSION} //`}</span>
         <h1 className={h1}>Before we start</h1>
         <p className="text-[17px] text-muted">Here is exactly what Timbre does with your data.</p>
       </div>

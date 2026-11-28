@@ -2,37 +2,56 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { magicLink } from "better-auth/plugins/magic-link";
 import { Resend } from "resend";
 import { db } from "@/lib/db/client";
 import * as schema from "@/lib/db/schema";
 
-async function sendMagicLink({ email, url }: { email: string; url: string }) {
+async function sendEmail({ to, subject, text }: { to: string; subject: string; text: string }) {
   if (!process.env.RESEND_API_KEY) {
     if (process.env.NODE_ENV === "production") throw new Error("RESEND_API_KEY is not set");
-    console.log(`[dev] magic link for ${email}: ${url}`);
+    console.log(`[dev] email to ${to}: ${subject}\n${text}`);
     return;
   }
-  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
-    from: process.env.EMAIL_FROM!,
-    to: email,
-    subject: "Your Timbre sign-in link",
-    text: `Sign in to Timbre: ${url}\n\nThis link expires in 10 minutes. If you did not ask for it, ignore this email.`,
-  });
+  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from: process.env.EMAIL_FROM!, to, subject, text });
   if (error) throw new Error(`Resend: ${error.message}`);
 }
+
+// A provider is only registered when its keys are set, so local dev works without them.
+const social = (id: string, secret: string) =>
+  process.env[id] && process.env[secret] ? { clientId: process.env[id]!, clientSecret: process.env[secret]! } : undefined;
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", usePlural: true, schema }),
   session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    maxPasswordLength: 128,
+    autoSignIn: true,
+    revokeSessionsOnPasswordReset: true,
+    resetPasswordTokenExpiresIn: 60 * 30,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: "Reset your Timbre password",
+        text: `Reset your Timbre password: ${url}\n\nThis link expires in 30 minutes. If you did not ask for it, ignore this email.`,
+      });
+    },
+  },
+  socialProviders: {
+    github: social("GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"),
+    google: social("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"),
+  },
   rateLimit: {
     enabled: true,
     storage: "database", // serverless instances don't share memory
     window: 60,
     max: 60,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 5 },
+      "/sign-up/email": { window: 60 * 10, max: 5 },
+      "/request-password-reset": { window: 60 * 10, max: 3 },
+    },
   },
-  plugins: [
-    magicLink({ expiresIn: 60 * 10, rateLimit: { window: 60 * 10, max: 3 }, sendMagicLink }),
-    nextCookies(), // must be last
-  ],
+  plugins: [nextCookies()], // must be last
 });
