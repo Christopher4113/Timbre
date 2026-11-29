@@ -104,6 +104,15 @@ export async function listReadyInterviews(userId: string) {
   return db.select().from(interviews).where(and(eq(interviews.userId, userId), eq(interviews.status, "ready")));
 }
 
+/** Every session of the current interview (pause/resume creates one row per session). */
+export async function listInterviews(userId: string) {
+  return db
+    .select({ id: interviews.id, conversationId: interviews.conversationId, status: interviews.status, scenarioSegments: interviews.scenarioSegments })
+    .from(interviews)
+    .where(eq(interviews.userId, userId))
+    .orderBy(asc(interviews.createdAt));
+}
+
 export async function getLatestInterview(userId: string) {
   const [row] = await db.select().from(interviews).where(eq(interviews.userId, userId)).orderBy(desc(interviews.createdAt)).limit(1);
   return row ?? null;

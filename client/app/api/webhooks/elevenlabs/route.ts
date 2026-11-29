@@ -1,19 +1,14 @@
 import { z } from "zod";
-import { startBuild } from "@/lib/build-profile";
-import { completeInterview, countSamples, findInterviewForWebhook, getUser } from "@/lib/db/queries";
+import { completeInterview, findInterviewForWebhook } from "@/lib/db/queries";
 import { verifyWebhookSignature } from "@/lib/elevenlabs";
-import type { StoredTurn } from "@/lib/interview";
-import { MIN_SAMPLES } from "@/lib/samples";
-import { displayName } from "@/lib/session";
+import { ElevenLabsTranscript, toStoredTurns } from "@/lib/interview";
 
 const Payload = z.object({
   type: z.string(),
   data: z.object({
     agent_id: z.string(),
     conversation_id: z.string(),
-    transcript: z
-      .array(z.object({ role: z.enum(["user", "agent"]), message: z.string().nullish(), time_in_call_secs: z.number().default(0) }).loose())
-      .default([]),
+    transcript: ElevenLabsTranscript,
   }).loose(),
 });
 
@@ -41,17 +36,8 @@ export async function POST(req: Request) {
   if (!interview) return Response.json({ error: "unknown_conversation" }, { status: 404 });
   if (interview.status === "ready") return ok("duplicate"); // idempotent on conversation_id
 
-  // Text only. Audio is never requested or stored.
-  const transcript: StoredTurn[] = data.transcript
-    .filter((t) => t.message?.trim())
-    .map((t) => ({ role: t.role, text: t.message!.trim(), timeSec: t.time_in_call_secs }));
-  await completeInterview(interview.userId, interview.id, transcript);
-
-  // Rebuild with the interview if the user already has enough samples; otherwise
-  // the build starts when they submit samples.
-  if ((await countSamples(interview.userId)) >= MIN_SAMPLES) {
-    const user = await getUser(interview.userId);
-    if (user) await startBuild(user.id, displayName(user));
-  }
+  await completeInterview(interview.userId, interview.id, toStoredTurns(data.transcript));
+  // No build here: an interview can span several sessions (pause/resume), so builds are
+  // started from the interview's finish screen or the samples page instead.
   return ok("stored");
 }

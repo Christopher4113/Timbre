@@ -41,3 +41,36 @@ describe("toTurns", () => {
     expect(toTurns([{ role: "user", text: "hi", timeSec: 1 }], "nope")).toEqual([{ role: "user", text: "hi", scenario: null }]);
   });
 });
+
+describe("answeredScenarios", () => {
+  it("merges sessions, skips unanswered questions, keeps the canonical order", async () => {
+    const { answeredScenarios } = await import("@/lib/interview");
+    const session1 = [{ name: "hometown", atSec: 5, answered: true }, { name: "childhood_story", atSec: 60, answered: false }];
+    const session2 = [{ name: "recommendation", atSec: 4, answered: true }];
+    expect(answeredScenarios([session2, session1, null])).toEqual(["hometown", "recommendation"]);
+  });
+
+  it("treats older segments without the flag as answered", async () => {
+    const { answeredScenarios } = await import("@/lib/interview");
+    expect(answeredScenarios([[{ name: "disagreement", atSec: 1 }]])).toEqual(["disagreement"]);
+  });
+});
+
+describe("sessionVariables", () => {
+  it("lists only remaining questions with their ids, numbered from 1", async () => {
+    const { sessionVariables, SCENARIOS } = await import("@/lib/interview");
+    const v = sessionVariables(["hometown", "disagreement"]);
+    const lines = v.questions.split("\n");
+    expect(lines).toHaveLength(SCENARIOS.length - 2);
+    expect(lines[0]).toMatch(/^1\. \[childhood_story\] /);
+    expect(v.questions).not.toContain("hometown");
+    expect(v.opening).toMatch(/Welcome back/);
+  });
+
+  it("opens fresh when nothing is answered", async () => {
+    const { sessionVariables } = await import("@/lib/interview");
+    const v = sessionVariables([]);
+    expect(v.questions.split("\n")).toHaveLength(5);
+    expect(v.opening).toMatch(/up to five/);
+  });
+});
