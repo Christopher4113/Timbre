@@ -83,7 +83,7 @@ export const interviews = pgTable("interviews", {
 export const samples = pgTable("samples", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: userId(),
-  context: text("context", { enum: ["outreach", "application", "casual", "technical", "other"] }).notNull(),
+  context: text("context", { enum: ["casual", "email", "social", "longform", "other", "outreach", "application", "technical"] }).notNull(),
   text: text("text").notNull(),
   aiDraft: text("ai_draft"),
   createdAt: createdAt(),
@@ -111,6 +111,8 @@ export const profileJobs = pgTable("profile_jobs", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: userId(),
   status: text("status").notNull().default("queued"),
+  // While running: which pipeline step is in progress (see JOB_STAGES), so the build screen shows real progress.
+  stage: text("stage"),
   error: text("error"),
   profileId: uuid("profile_id").references(() => profiles.id, { onDelete: "set null" }),
   createdAt: createdAt(),

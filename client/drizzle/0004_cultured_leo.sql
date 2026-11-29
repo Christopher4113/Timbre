@@ -1,0 +1,1 @@
+ALTER TABLE "profile_jobs" ADD COLUMN "stage" text;

@@ -30,7 +30,7 @@ describe("prompt building", () => {
 });
 
 describe("assembleProfile", () => {
-  const base = { category: "openers_closers", context: "outreach", rule: "Lead with the reason for reaching out.", confidence: "high" } as const;
+  const base = { category: "openers_closers", context: "email", rule: "Lead with the reason for reaching out.", confidence: "high" } as const;
 
   it("keeps verbatim evidence (case and whitespace insensitive), drops invented quotes", () => {
     const p = assembleProfile(

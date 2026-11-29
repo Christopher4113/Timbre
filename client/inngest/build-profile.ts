@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { finishJob, insertProfileVersion } from "@/lib/db/queries";
+import { finishJob, insertProfileVersion, setJobStage } from "@/lib/db/queries";
 import { loadPipelineInput } from "@/lib/build-profile";
 import { PIPELINE_PROMPT_VERSION } from "@/lib/extract/pipeline";
 import { extractSpeech } from "@/lib/extract/speech";
@@ -30,15 +30,24 @@ export const buildProfileFn = inngest.createFunction(
 
     // Each step is retried on its own and its result is checkpointed, so a failed
     // synthesis doesn't re-run the extractors.
-    const loaded = await step.run("load-input", () => loadPipelineInput(userId, name));
+    const loaded = await step.run("load-input", async () => {
+      await setJobStage(userId, jobId, "loading");
+      const res = await loadPipelineInput(userId, name);
+      await setJobStage(userId, jobId, "analyzing");
+      return res;
+    });
     const input = PipelineInput.parse(loaded);
     const [speech, writing] = await Promise.all([
       step.run("extract-speech", () => traced(userId, "build-profile", () => extractSpeech(input.turns))),
       step.run("extract-writing", () => traced(userId, "build-profile", () => extractWriting(input.samples))),
     ]);
-    const profile = VoiceProfile.parse(await step.run("synthesize", () => traced(userId, "build-profile", () => synthesize(input, speech, writing))));
+    const profile = VoiceProfile.parse(await step.run("synthesize", async () => {
+      await setJobStage(userId, jobId, "synthesizing");
+      return traced(userId, "build-profile", () => synthesize(input, speech, writing));
+    }));
 
     return step.run("save", async () => {
+      await setJobStage(userId, jobId, "saving");
       const row = await insertProfileVersion(userId, { data: profile, source: "build", promptVersion: PIPELINE_PROMPT_VERSION, model: modelFromEnv("extract").id, inputs: loaded.inputs });
       await finishJob(userId, jobId, { profileId: row.id });
       return { profileId: row.id, version: row.version };

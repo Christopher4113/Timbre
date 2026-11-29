@@ -27,7 +27,7 @@ export default async function ExportPage() {
   if (!row) {
     return (
       <div className="space-y-10">
-        <PageHeader tag="step 6 of 6" title="Export" />
+        <PageHeader tag="step 5 of 5" title="Export" />
         <NeedsProfile />
       </div>
     );
@@ -40,7 +40,7 @@ export default async function ExportPage() {
 
   return (
     <div className="space-y-10">
-      <PageHeader tag="step 6 of 6" title="Take your voice with you">
+      <PageHeader tag="step 5 of 5" title="Take your voice with you">
         Exporting version {row.version} with {profile.rules.length} rules.{" "}
         <Link href="/review" className="font-medium text-ink underline underline-offset-4">Edit rules</Link>
       </PageHeader>

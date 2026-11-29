@@ -6,10 +6,11 @@ import { z } from "zod";
 import { buildReadiness, startBuild } from "@/lib/build-profile";
 import { addSample, countSamples, deleteSample } from "@/lib/db/queries";
 import { MAX_SAMPLES } from "@/lib/samples";
+import { SAMPLE_KINDS } from "@/lib/schema";
 import { displayName, requireConsentedUser } from "@/lib/session";
 
 const SampleForm = z.object({
-  context: z.enum(["outreach", "application", "casual", "technical", "other"]),
+  context: z.enum([...SAMPLE_KINDS, "other"]),
   text: z.string().trim().min(20, "Paste at least a couple of sentences.").max(8000, "Keep each sample under 8,000 characters."),
   aiDraft: z.string().trim().max(8000, "Keep the AI draft under 8,000 characters.").optional(),
 });
