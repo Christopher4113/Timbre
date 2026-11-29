@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { bigint, boolean, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import type { BuildInputs } from "@/lib/changes";
 import type { VoiceProfile } from "@/lib/schema";
 
 // ---- Better Auth tables (adapter uses usePlural: true) ----
@@ -99,6 +100,8 @@ export const profiles = pgTable(
     source: text("source").notNull(),
     promptVersion: text("prompt_version"),
     model: text("model"),
+    // Builds only: which samples and interview sessions went in, so unpublished changes can be shown.
+    inputs: jsonb("inputs").$type<BuildInputs>(),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("profiles_user_version").on(t.userId, t.version)],

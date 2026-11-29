@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { CopyButton } from "@/components/export/copy-block";
 import { NeedsProfile } from "@/components/needs-profile";
+import { PublishButton } from "@/components/publish-button";
 import { PageHeader } from "@/components/page-header";
+import { publishState } from "@/lib/build-profile";
+import { changeCount } from "@/lib/changes";
 import { getLatestProfile } from "@/lib/db/queries";
 import { CUSTOM_INSTRUCTIONS_LIMIT, renderCustomInstructions } from "@/lib/export/custom-instructions";
 import { renderSkillMd } from "@/lib/export/skill-md";
@@ -19,7 +22,7 @@ function SkillLine({ line }: { line: string }) {
 
 export default async function ExportPage() {
   const user = await requireConsentedUser();
-  const row = await getLatestProfile(user.id);
+  const [row, publish] = await Promise.all([getLatestProfile(user.id), publishState(user.id)]);
 
   if (!row) {
     return (
@@ -33,6 +36,7 @@ export default async function ExportPage() {
   const profile = VoiceProfile.parse(row.data);
   const skill = renderSkillMd(profile, displayName(user));
   const instructions = renderCustomInstructions(profile);
+  const unpublished = changeCount(publish.changes);
 
   return (
     <div className="space-y-10">
@@ -40,6 +44,25 @@ export default async function ExportPage() {
         Exporting version {row.version} with {profile.rules.length} rules.{" "}
         <Link href="/review" className="font-medium text-ink underline underline-offset-4">Edit rules</Link>
       </PageHeader>
+
+      <div
+        role="status"
+        className={`flex flex-wrap items-center justify-between gap-4 rounded-card border p-5 sm:p-6 ${unpublished && !publish.jobId ? "border-ember-500/30 bg-ember-50" : "border-line bg-surface"}`}
+      >
+        <div className="space-y-1">
+          <p className="font-semibold text-ink">
+            {publish.jobId ? "Updating your export…" : unpublished ? `${unpublished} unpublished ${unpublished === 1 ? "change" : "changes"}` : "Up to date"}
+          </p>
+          <p className="text-[15px] text-muted">
+            {publish.jobId
+              ? "Your new profile is being built. This page shows the new version when it's done."
+              : unpublished
+                ? "You added or removed samples or interview sessions. Update to include them in your files below."
+                : "Your files include every sample and interview session you've added."}
+          </p>
+        </div>
+        <PublishButton state={publish} size="lg" label="Update export" />
+      </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <section aria-labelledby="skill-h" className="overflow-hidden rounded-card bg-ink-950 shadow-lift">
