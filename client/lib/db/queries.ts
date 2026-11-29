@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, count, desc, eq, max, sql } from "drizzle-orm";
 import { db } from "./client";
 import { aiUsage, comparisons, consents, interviews, profileJobs, profiles, samples, users } from "./schema";
+import type { BuildInputs } from "@/lib/changes";
 import type { VoiceProfile } from "@/lib/schema";
 import { LIMITS, type LimitBucket } from "@/lib/rate-limit";
 
@@ -107,7 +108,7 @@ export async function listReadyInterviews(userId: string) {
 /** Every session of the current interview (pause/resume creates one row per session). */
 export async function listInterviews(userId: string) {
   return db
-    .select({ id: interviews.id, conversationId: interviews.conversationId, status: interviews.status, scenarioSegments: interviews.scenarioSegments })
+    .select({ id: interviews.id, conversationId: interviews.conversationId, status: interviews.status, scenarioSegments: interviews.scenarioSegments, createdAt: interviews.createdAt })
     .from(interviews)
     .where(eq(interviews.userId, userId))
     .orderBy(asc(interviews.createdAt));
@@ -149,15 +150,26 @@ export async function getLatestProfile(userId: string) {
   return row ?? null;
 }
 
+/** Latest version produced by the build pipeline (edits are skipped). */
+export async function getLatestBuild(userId: string) {
+  const [row] = await db
+    .select()
+    .from(profiles)
+    .where(and(eq(profiles.userId, userId), eq(profiles.source, "build")))
+    .orderBy(desc(profiles.version))
+    .limit(1);
+  return row ?? null;
+}
+
 /** Inserts the next version. The (user_id, version) unique index rejects a concurrent duplicate. */
 export async function insertProfileVersion(
   userId: string,
-  v: { data: VoiceProfile; source: "build" | "edit"; promptVersion?: string | null; model?: string | null },
+  v: { data: VoiceProfile; source: "build" | "edit"; promptVersion?: string | null; model?: string | null; inputs?: BuildInputs },
 ) {
   const [{ latest }] = await db.select({ latest: max(profiles.version) }).from(profiles).where(eq(profiles.userId, userId));
   const [row] = await db
     .insert(profiles)
-    .values({ userId, version: (latest ?? 0) + 1, parentVersion: latest, data: v.data, source: v.source, promptVersion: v.promptVersion, model: v.model })
+    .values({ userId, version: (latest ?? 0) + 1, parentVersion: latest, data: v.data, source: v.source, promptVersion: v.promptVersion, model: v.model, inputs: v.inputs })
     .returning();
   return row;
 }

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { rebuildWithInterviewAction, resetInterviewAction } from "@/app/(app)/interview/actions";
+import { REBUILD_ERRORS } from "@/lib/changes";
 import { VoiceOrb } from "@/components/voice-orb";
 import { Waveform } from "@/components/waveform";
 import { SCENARIOS, sessionVariables, type Segment } from "@/lib/interview";
@@ -24,12 +25,6 @@ export function InterviewSession(props: Props) {
 // idle: nothing answered yet. paused: some answered, no call running. finished: user is done.
 type Phase = "idle" | "starting" | "live" | "paused" | "finished";
 
-const REBUILD_ERRORS = {
-  processing: "Your answers are still being processed. Try again in a minute.",
-  nothing: "Answer at least one question or add 3 writing samples first.",
-  rate_limited: "You've built several profiles today. Try again tomorrow.",
-  unavailable: "The build service isn't reachable right now. Try again in a minute.",
-} as const;
 
 function Session({ initialAnswered, hasProfile }: Props) {
   const router = useRouter();

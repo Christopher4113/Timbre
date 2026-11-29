@@ -29,7 +29,10 @@ export function JobStatus({ jobId }: { jobId: string }) {
         if (res?.ok) {
           const next: Job = await res.json();
           setJob(next);
-          if (next.status === "done") return router.push("/review");
+          if (next.status === "done") {
+            router.push("/review");
+            return router.refresh(); // so the header's Publish button sees the new build
+          }
           if (next.status === "failed") return;
         } else if (res?.status === 404) {
           return setJob({ status: "failed", error: "We couldn't find that build." });
