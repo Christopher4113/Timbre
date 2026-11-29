@@ -32,9 +32,10 @@ export default async function OnboardingPage() {
         : { title: "Voice interview", detail: "About 10 minutes", state: "next", href: "/interview" },
     { title: "Writing samples", detail: `${samples} added, ${MIN_SAMPLES} to 10 recommended`, state: hasSamples ? "done" : "next", href: "/samples" },
     job
-      ? { title: "Build profile", detail: "Building now", state: "running", href: `/building?job=${job.id}` }
-      : { title: "Build profile", detail: "Runs in about a minute", state: profile ? "done" : buildable ? "next" : "locked", href: buildable ? "/samples" : undefined },
-    { title: "Review rules", detail: "Keep, edit or delete", state: profile ? (profile.version > 1 ? "done" : "next") : "locked", href: profile ? "/review" : undefined },
+      ? { title: "Review rules", detail: "Building your profile now", state: "running", href: `/building?job=${job.id}` }
+      : profile
+        ? { title: "Review rules", detail: "Keep, edit or delete", state: profile.version > 1 ? "done" : "next", href: "/review" }
+        : { title: "Review rules", detail: buildable ? "Press Build my profile on the samples page first" : "Unlocks once you build your profile", state: "locked", href: buildable ? "/samples" : undefined },
     { title: "Playground", detail: `Blind side-by-side, ${comparisons.picked} of 3 tasks`, state: comparisons.picked >= 3 ? "done" : profile ? "next" : "locked", href: profile ? "/playground" : undefined },
     { title: "Export", detail: "SKILL.md and ChatGPT block", state: profile ? "next" : "locked", href: profile ? "/export" : undefined },
   ];
@@ -44,7 +45,7 @@ export default async function OnboardingPage() {
 
   return (
     <div className="space-y-12">
-      <PageHeader tag="your voice profile" title="Six steps to your voice.">
+      <PageHeader tag="your voice profile" title="Five steps to your voice.">
         {done} of {steps.length} done. You can stop and come back any time.
       </PageHeader>
 

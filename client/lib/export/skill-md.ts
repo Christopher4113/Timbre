@@ -1,12 +1,6 @@
-import type { Context, Rule, VoiceProfile } from "@/lib/schema";
+import { type Context, CONTEXT_LABELS, type Rule, type VoiceProfile } from "@/lib/schema";
 
-const SECTIONS: [Context, string][] = [
-  ["general", "General style"],
-  ["outreach", "Outreach"],
-  ["application", "Applications"],
-  ["casual", "Casual"],
-  ["technical", "Technical"],
-];
+const SECTIONS = Object.entries({ ...CONTEXT_LABELS, general: "General style" }) as [Context, string][];
 
 const bullets = (rules: Rule[]) => rules.map((r) => `- ${r.rule}`).join("\n");
 

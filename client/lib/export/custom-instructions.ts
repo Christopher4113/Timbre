@@ -1,4 +1,4 @@
-import type { Rule, VoiceProfile } from "@/lib/schema";
+import { CONTEXT_LABELS, type Rule, type VoiceProfile } from "@/lib/schema";
 
 // ChatGPT custom-instructions field limit at time of writing. Re-check before claiming support.
 export const CUSTOM_INSTRUCTIONS_LIMIT = 1500;
@@ -18,7 +18,7 @@ export function renderCustomInstructions(profile: VoiceProfile, limit = CUSTOM_I
     const style = rs.filter((r) => r.category !== "avoid");
     const avoid = rs.filter((r) => r.category === "avoid");
     const lines = [`How I write: ${profile.summary}`];
-    if (style.length) lines.push("", "Style:", ...style.map((r) => `- ${r.context === "general" ? "" : `(${r.context}) `}${r.rule}`));
+    if (style.length) lines.push("", "Style:", ...style.map((r) => `- ${r.context === "general" ? "" : `(${CONTEXT_LABELS[r.context].toLowerCase()}) `}${r.rule}`));
     if (avoid.length) lines.push("", "Avoid:", ...avoid.map((r) => `- ${r.rule}`));
     if (exs.length) lines.push("", "Examples of my writing:", ...exs.map((e) => `"${e.text}"`));
     lines.push("", "Always:", ...profile.guardrails.map((g) => `- ${g}`));

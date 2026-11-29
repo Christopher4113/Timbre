@@ -4,6 +4,7 @@ import { db } from "./client";
 import { aiUsage, comparisons, consents, interviews, profileJobs, profiles, samples, users } from "./schema";
 import type { BuildInputs } from "@/lib/changes";
 import type { VoiceProfile } from "@/lib/schema";
+import type { JobStage } from "@/lib/samples";
 import { LIMITS, type LimitBucket } from "@/lib/rate-limit";
 
 // Every function takes userId and scopes by it. Drizzle parameterizes all values;
@@ -194,6 +195,10 @@ export async function getActiveJob(userId: string) {
     .orderBy(desc(profileJobs.createdAt))
     .limit(1);
   return row ?? null;
+}
+
+export async function setJobStage(userId: string, id: string, stage: JobStage) {
+  await db.update(profileJobs).set({ stage }).where(and(eq(profileJobs.id, id), eq(profileJobs.userId, userId)));
 }
 
 export async function finishJob(userId: string, id: string, result: { profileId: string } | { error: string }) {

@@ -3,16 +3,11 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { saveProfileAction } from "@/app/(app)/review/actions";
-import type { Context, Rule, VoiceProfile } from "@/lib/schema";
+import { CharCount } from "@/components/char-count";
+import { type Context, CONTEXT_LABELS, type Rule, type VoiceProfile } from "@/lib/schema";
 import { btnPrimary, btnSecondary, card, chip, field, tray } from "@/lib/ui";
 
-const GROUPS: [Context, string][] = [
-  ["general", "General"],
-  ["outreach", "Outreach"],
-  ["application", "Applications"],
-  ["casual", "Casual"],
-  ["technical", "Technical"],
-];
+const GROUPS = Object.entries(CONTEXT_LABELS) as [Context, string][];
 
 export function ReviewEditor({ initial, version }: { initial: VoiceProfile; version: number }) {
   const [saved, setSaved] = useState({ profile: initial, version });
@@ -65,6 +60,7 @@ export function ReviewEditor({ initial, version }: { initial: VoiceProfile; vers
           maxLength={1200}
           className={`${field} mt-4 text-[17px] leading-relaxed`}
         />
+        <CharCount value={summary} max={1200} />
       </section>
 
       {GROUPS.map(([ctx, title]) => {
@@ -149,6 +145,7 @@ function RuleCard(props: {
             <div className="mt-3 space-y-2">
               <label htmlFor={`edit-${r.id}`} className="sr-only">Edit rule</label>
               <textarea id={`edit-${r.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} maxLength={400} autoFocus className={field} />
+              <CharCount value={draft} max={400} />
               <button type="button" onClick={() => props.onDone(draft)} className={btnSecondary}>Done</button>
             </div>
           ) : (

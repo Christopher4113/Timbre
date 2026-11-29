@@ -6,6 +6,7 @@ import { listSamples } from "@/lib/db/queries";
 import { requireConsentedUser } from "@/lib/session";
 import { btnPrimary, btnQuiet, card, CONTEXT_TONE, tray } from "@/lib/ui";
 import { MAX_SAMPLES, MIN_SAMPLES } from "@/lib/samples";
+import { CONTEXT_LABELS } from "@/lib/schema";
 import { deleteSampleAction, startBuildAction } from "./actions";
 
 const ERRORS: Record<string, string> = {
@@ -22,8 +23,8 @@ export default async function SamplesPage({ searchParams }: PageProps<"/samples"
 
   return (
     <div className="space-y-10">
-      <PageHeader tag="step 2 of 6" title="Writing samples">
-        Paste {MIN_SAMPLES} to {MAX_SAMPLES} things you wrote yourself. A mix works best: a couple of professional messages and a couple of casual ones. Remove anything private first. Samples are sent to our AI model provider to build your profile.
+      <PageHeader tag="step 2 of 5" title="Writing samples">
+        Paste {MIN_SAMPLES} to {MAX_SAMPLES} things you wrote yourself: texts, emails, posts, notes, anything. A mix works best. Remove anything private first. Samples are sent to our AI model provider to build your profile.
       </PageHeader>
 
       {typeof error === "string" && ERRORS[error] && (
@@ -47,7 +48,7 @@ export default async function SamplesPage({ searchParams }: PageProps<"/samples"
               {samples.map((s) => (
                 <li key={s.id} className={`${card} p-5`}>
                   <div className="flex items-center justify-between gap-3">
-                    <span className={`rounded-full px-3 py-1 text-[13px] font-medium capitalize ${(CONTEXT_TONE[s.context] ?? CONTEXT_TONE.other).chip}`}>{s.context}</span>
+                    <span className={`rounded-full px-3 py-1 text-[13px] font-medium ${(CONTEXT_TONE[s.context] ?? CONTEXT_TONE.other).chip}`}>{s.context === "other" ? "Other" : CONTEXT_LABELS[s.context]}</span>
                     <form action={deleteSampleAction}>
                       <input type="hidden" name="id" value={s.id} />
                       <button type="submit" className={btnQuiet}>Delete</button>

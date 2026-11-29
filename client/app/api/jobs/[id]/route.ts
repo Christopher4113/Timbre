@@ -9,5 +9,5 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/jobs/[id]">) {
   if (!id.success) return Response.json({ error: "not_found" }, { status: 404 });
   const job = await getJob(auth.user.id, id.data);
   if (!job) return Response.json({ error: "not_found" }, { status: 404 });
-  return Response.json({ status: job.status, error: job.error });
+  return Response.json({ status: job.status, stage: job.stage, error: job.error });
 }

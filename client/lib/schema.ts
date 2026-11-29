@@ -1,7 +1,21 @@
 import { z } from "zod";
 
-export const Context = z.enum(["general", "outreach", "application", "casual", "technical"]);
+// Kinds of writing a sample can be. Everyday on purpose, like the interview questions.
+export const SAMPLE_KINDS = ["casual", "email", "social", "longform"] as const;
+// outreach, application and technical are from older profiles and samples; still read, no longer offered.
+export const Context = z.enum(["general", ...SAMPLE_KINDS, "outreach", "application", "technical"]);
 export type Context = z.infer<typeof Context>;
+
+export const CONTEXT_LABELS: Record<Context, string> = {
+  general: "General",
+  casual: "Texts & chats",
+  email: "Emails",
+  social: "Posts",
+  longform: "Long-form",
+  outreach: "Outreach",
+  application: "Applications",
+  technical: "Technical",
+};
 
 export const Rule = z.object({
   id: z.string(),

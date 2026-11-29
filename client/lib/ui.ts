@@ -20,9 +20,12 @@ export const errorText = "text-sm font-medium text-ember-800";
 
 /** Colored tag per writing context. Literal strings so Tailwind sees every class. */
 export const CONTEXT_TONE: Record<string, { chip: string; checked: string }> = {
-  outreach: { chip: "bg-ember-50 text-ember-800", checked: "peer-checked:border-ember-500 peer-checked:bg-ember-50 peer-checked:text-ember-800" },
-  application: { chip: "bg-dusk-50 text-dusk-500", checked: "peer-checked:border-dusk-500 peer-checked:bg-dusk-50 peer-checked:text-dusk-500" },
   casual: { chip: "bg-ember-peach/35 text-ink", checked: "peer-checked:border-ember-peach peer-checked:bg-ember-peach/35 peer-checked:text-ink" },
+  email: { chip: "bg-dusk-50 text-dusk-500", checked: "peer-checked:border-dusk-500 peer-checked:bg-dusk-50 peer-checked:text-dusk-500" },
+  social: { chip: "bg-ember-50 text-ember-800", checked: "peer-checked:border-ember-500 peer-checked:bg-ember-50 peer-checked:text-ember-800" },
+  longform: { chip: "bg-ink text-white", checked: "peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white" },
+  outreach: { chip: "bg-ember-50 text-ember-800", checked: "" },
+  application: { chip: "bg-dusk-50 text-dusk-500", checked: "" },
   technical: { chip: "bg-ink text-white", checked: "peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white" },
   other: { chip: "bg-chip text-muted", checked: "peer-checked:border-faint peer-checked:bg-chip peer-checked:text-ink" },
   general: { chip: "bg-chip text-muted", checked: "" },

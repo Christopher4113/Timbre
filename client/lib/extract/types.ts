@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { Rule } from "@/lib/schema";
+import { Rule, SAMPLE_KINDS } from "@/lib/schema";
 
-export const SampleContext = z.enum(["outreach", "application", "casual", "technical", "other"]);
+export const SampleContext = z.enum([...SAMPLE_KINDS, "other", "outreach", "application", "technical"]);
 
 export const Turn = z.object({
   role: z.enum(["user", "agent"]),
@@ -31,6 +31,7 @@ export type PipelineInput = z.infer<typeof PipelineInput>;
 // What the model returns. Kept free of min/max constraints (not all structured-output
 // backends support them); those are enforced in code after the call.
 export const Candidate = Rule.pick({ category: true, context: true, rule: true, evidence: true, confidence: true }).extend({
+  context: z.enum(["general", ...SAMPLE_KINDS]), // new rules never use the legacy contexts
   rule: z.string(),
   evidence: z.array(z.string()),
 });
