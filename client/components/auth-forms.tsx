@@ -12,6 +12,7 @@ type AuthError = { status: number; message?: string } | null;
 
 function messageFor(error: NonNullable<AuthError>, fallback: string) {
   if (error.status === 429) return "Too many tries. Wait a few minutes, then try again.";
+  if (error.status === 403) return "Confirm your email first. We just sent you a new link.";
   return error.message || fallback;
 }
 
@@ -95,7 +96,7 @@ export function LoginForm() {
       onSubmit={(e) => {
         e.preventDefault();
         const { email, password } = values(e.currentTarget);
-        run(() => authClient.signIn.email({ email, password }), "Wrong email or password.", enterApp);
+        run(() => authClient.signIn.email({ email, password, callbackURL: AFTER_AUTH }), "Wrong email or password.", enterApp);
       }}
     >
       <Field label="Email" name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" />
@@ -110,14 +111,17 @@ export function LoginForm() {
 }
 
 export function SignupForm({ email = "" }: { email?: string }) {
-  const { state, run, enterApp, busy } = useAuthForm();
+  const { state, setState, run, busy } = useAuthForm();
+  if (state.kind === "done") {
+    return <p role="status" className="rounded-card border border-line bg-surface px-5 py-4 text-ink">Check your inbox. We sent a link to confirm your email. It expires in 24 hours.</p>;
+  }
   return (
     <form
       className="space-y-5"
       onSubmit={(e) => {
         e.preventDefault();
         const { name, email, password } = values(e.currentTarget);
-        run(() => authClient.signUp.email({ name: name.trim(), email, password }), "We couldn't create that account.", enterApp);
+        run(() => authClient.signUp.email({ name: name.trim(), email, password, callbackURL: AFTER_AUTH }), "We couldn't create that account.", () => setState({ kind: "done" }));
       }}
     >
       <Field label="Name" name="name" autoComplete="name" maxLength={100} placeholder="Ada Lovelace" />
