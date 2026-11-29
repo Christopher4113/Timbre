@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { startBuild } from "@/lib/build-profile";
+import { buildReadiness, startBuild } from "@/lib/build-profile";
 import { addSample, countSamples, deleteSample } from "@/lib/db/queries";
-import { MAX_SAMPLES, MIN_SAMPLES } from "@/lib/samples";
+import { MAX_SAMPLES } from "@/lib/samples";
 import { displayName, requireConsentedUser } from "@/lib/session";
 
 const SampleForm = z.object({
@@ -39,7 +39,7 @@ export async function deleteSampleAction(form: FormData) {
 
 export async function startBuildAction() {
   const user = await requireConsentedUser();
-  if ((await countSamples(user.id)) < MIN_SAMPLES) redirect("/samples?error=too_few");
+  if (!(await buildReadiness(user.id)).ready) redirect("/samples?error=too_few");
   const res = await startBuild(user.id, displayName(user));
   if ("error" in res) redirect(`/samples?error=${res.error}`);
   redirect(`/building?job=${res.jobId}`);

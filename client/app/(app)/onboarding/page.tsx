@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
-import { countComparisons, countSamples, getActiveJob, getLatestInterview, getLatestProfile } from "@/lib/db/queries";
+import { countComparisons, countSamples, getActiveJob, getLatestInterview, getLatestProfile, listInterviews } from "@/lib/db/queries";
 import { MIN_SAMPLES } from "@/lib/samples";
+import { canBuild } from "@/lib/build-profile";
+import { answeredScenarios } from "@/lib/interview";
 import { requireConsentedUser } from "@/lib/session";
 import { tray } from "@/lib/ui";
 
@@ -18,8 +20,9 @@ const BADGE: Record<Step["state"], string> = {
 
 export default async function OnboardingPage() {
   const user = await requireConsentedUser();
-  const [samples, profile, job, interview, comparisons] = await Promise.all([countSamples(user.id), getLatestProfile(user.id), getActiveJob(user.id), getLatestInterview(user.id), countComparisons(user.id)]);
+  const [samples, profile, job, interview, comparisons, sessions] = await Promise.all([countSamples(user.id), getLatestProfile(user.id), getActiveJob(user.id), getLatestInterview(user.id), countComparisons(user.id), listInterviews(user.id)]);
   const hasSamples = samples >= MIN_SAMPLES;
+  const buildable = canBuild(samples, answeredScenarios(sessions.map((s) => s.scenarioSegments)).length);
 
   const steps: Step[] = [
     interview?.status === "ready"
@@ -27,10 +30,10 @@ export default async function OnboardingPage() {
       : interview
         ? { title: "Voice interview", detail: "Processing your transcript", state: "running", href: "/interview" }
         : { title: "Voice interview", detail: "About 10 minutes", state: "next", href: "/interview" },
-    { title: "Writing samples", detail: `${samples} added, ${MIN_SAMPLES} to 10 needed`, state: hasSamples ? "done" : "next", href: "/samples" },
+    { title: "Writing samples", detail: `${samples} added, ${MIN_SAMPLES} to 10 recommended`, state: hasSamples ? "done" : "next", href: "/samples" },
     job
       ? { title: "Build profile", detail: "Building now", state: "running", href: `/building?job=${job.id}` }
-      : { title: "Build profile", detail: "Runs in about a minute", state: profile ? "done" : hasSamples ? "next" : "locked", href: hasSamples ? "/samples" : undefined },
+      : { title: "Build profile", detail: "Runs in about a minute", state: profile ? "done" : buildable ? "next" : "locked", href: buildable ? "/samples" : undefined },
     { title: "Review rules", detail: "Keep, edit or delete", state: profile ? (profile.version > 1 ? "done" : "next") : "locked", href: profile ? "/review" : undefined },
     { title: "Playground", detail: `Blind side-by-side, ${comparisons.picked} of 3 tasks`, state: comparisons.picked >= 3 ? "done" : profile ? "next" : "locked", href: profile ? "/playground" : undefined },
     { title: "Export", detail: "SKILL.md and ChatGPT block", state: profile ? "next" : "locked", href: profile ? "/export" : undefined },

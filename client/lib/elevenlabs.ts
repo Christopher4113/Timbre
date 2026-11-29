@@ -1,4 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
+import { ElevenLabsTranscript, toStoredTurns, type StoredTurn } from "@/lib/interview";
 
 /** Short-lived (15 min) signed WebSocket URL for one session with the private interview agent. Server-side only. */
 export async function getSignedUrl(): Promise<string> {
@@ -49,4 +51,22 @@ export async function deleteConversations(conversationIds: string[]) {
   const failed = results.filter((r) => r.status === "rejected");
   if (failed.length) console.error("ElevenLabs conversation delete failed", failed.map((f) => (f as PromiseRejectedResult).reason?.message));
   return { deleted: results.length - failed.length, failed: failed.length };
+}
+
+/**
+ * Fetches a finished conversation's transcript straight from ElevenLabs. Fallback for a
+ * missed post-call webhook. Returns null while the call is still processing or on error.
+ */
+export async function fetchConversationTranscript(conversationId: string): Promise<StoredTurn[] | null> {
+  const res = await fetch(`https://api.elevenlabs.io/v1/convai/conversations/${encodeURIComponent(conversationId)}`, {
+    headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY! },
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const body = z
+    .object({ agent_id: z.string(), status: z.string(), transcript: ElevenLabsTranscript })
+    .loose()
+    .safeParse(await res.json());
+  if (!body.success || body.data.agent_id !== process.env.ELEVENLABS_AGENT_ID || body.data.status !== "done") return null;
+  return toStoredTurns(body.data.transcript);
 }

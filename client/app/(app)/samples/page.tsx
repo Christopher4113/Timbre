@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { SampleEditor } from "@/components/samples/sample-editor";
+import { buildReadiness } from "@/lib/build-profile";
 import { listSamples } from "@/lib/db/queries";
 import { requireConsentedUser } from "@/lib/session";
 import { btnPrimary, btnQuiet, card, CONTEXT_TONE, tray } from "@/lib/ui";
@@ -8,15 +9,16 @@ import { MAX_SAMPLES, MIN_SAMPLES } from "@/lib/samples";
 import { deleteSampleAction, startBuildAction } from "./actions";
 
 const ERRORS: Record<string, string> = {
-  too_few: `Add at least ${MIN_SAMPLES} samples first.`,
+  too_few: `Add at least ${MIN_SAMPLES} samples, or answer an interview question, first.`,
   rate_limited: "You've built several profiles today. Try again tomorrow.",
+  unavailable: "The build service isn't reachable right now. Try again in a minute.",
 };
 
 export default async function SamplesPage({ searchParams }: PageProps<"/samples">) {
   const user = await requireConsentedUser();
-  const samples = await listSamples(user.id);
+  const [samples, readiness] = await Promise.all([listSamples(user.id), buildReadiness(user.id)]);
   const { error } = await searchParams;
-  const ready = samples.length >= MIN_SAMPLES;
+  const ready = readiness.ready; // 3+ samples, or at least one answered interview question
 
   return (
     <div className="space-y-10">
@@ -79,7 +81,11 @@ export default async function SamplesPage({ searchParams }: PageProps<"/samples"
 
       <form action={startBuildAction} className={`${card} flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6`}>
         <div className="space-y-2">
-          <p className="font-semibold text-ink">{ready ? "Ready to build. It takes about a minute." : `Add ${MIN_SAMPLES - samples.length} more to continue.`}</p>
+          <p className="font-semibold text-ink">{ready
+            ? samples.length < MIN_SAMPLES
+              ? "Ready to build from your interview answers. Adding samples makes it fuller."
+              : "Ready to build. It takes about a minute."
+            : `Add ${MIN_SAMPLES - samples.length} more to continue, or answer a question in the voice interview.`}</p>
           <div aria-hidden className="flex gap-1.5">
             {Array.from({ length: MAX_SAMPLES }, (_, i) => (
               <span key={i} className={`h-2 w-6 -skew-x-12 rounded-full ${i < samples.length ? "bg-ember-gradient" : i < MIN_SAMPLES ? "bg-ember-500/20" : "bg-line"}`} />

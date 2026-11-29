@@ -18,11 +18,14 @@ export const Sample = z.object({
 });
 export type Sample = z.infer<typeof Sample>;
 
-export const PipelineInput = z.object({
-  name: z.string().default("the user"),
-  turns: z.array(Turn),
-  samples: z.array(Sample).min(1),
-});
+// A profile can come from writing samples, interview answers, or both.
+export const PipelineInput = z
+  .object({
+    name: z.string().default("the user"),
+    turns: z.array(Turn),
+    samples: z.array(Sample),
+  })
+  .refine((i) => i.samples.length > 0 || i.turns.some((t) => t.role === "user" && t.text.trim()), "Needs writing samples or interview answers.");
 export type PipelineInput = z.infer<typeof PipelineInput>;
 
 // What the model returns. Kept free of min/max constraints (not all structured-output

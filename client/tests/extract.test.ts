@@ -76,3 +76,36 @@ describe("assembleProfile", () => {
     expect(p.examples).toEqual([{ context: "casual", text: "ok that hike destroyed me lol.", sourceSampleId: "s2" }]);
   });
 });
+
+describe("interview-only profiles", () => {
+  it("PipelineInput accepts answers with no samples, rejects empty input", () => {
+    expect(PipelineInput.safeParse({ turns: [{ role: "user", text: "I grew up in Toronto", scenario: "hometown" }], samples: [] }).success).toBe(true);
+    expect(PipelineInput.safeParse({ turns: [{ role: "agent", text: "Hi", scenario: null }], samples: [] }).success).toBe(false);
+    expect(PipelineInput.safeParse({ turns: [], samples: [] }).success).toBe(false);
+  });
+
+  it("extractWriting skips the model when there are no samples", async () => {
+    const { extractWriting } = await import("@/lib/extract/writing");
+    expect(await extractWriting([])).toEqual({ candidates: [], examples: [] });
+  });
+
+  it("assembleProfile builds from speech candidates alone", () => {
+    const input = PipelineInput.parse({ turns: [{ role: "user", text: "So I grew up in Toronto, right by the lake", scenario: "hometown" }], samples: [] });
+    const p = assembleProfile(
+      { summary: "Talks plainly.", rules: [{ category: "storytelling", context: "casual", rule: "Set the scene with a specific place first.", evidence: ["I grew up in Toronto"], confidence: "medium", source: "speech" }] },
+      input,
+      [],
+    );
+    expect(p.rules).toHaveLength(1);
+    expect(p.examples).toEqual([]);
+  });
+});
+
+describe("canBuild", () => {
+  it("needs 3 samples or one answered question", async () => {
+    const { canBuild } = await import("@/lib/build-profile");
+    expect(canBuild(3, 0)).toBe(true);
+    expect(canBuild(0, 1)).toBe(true);
+    expect(canBuild(2, 0)).toBe(false);
+  });
+});

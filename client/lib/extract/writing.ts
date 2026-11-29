@@ -20,6 +20,7 @@ export function writingPrompt(samples: Sample[]): string {
 }
 
 export async function extractWriting(samples: Sample[]): Promise<WritingOutput> {
+  if (!samples.length) return { candidates: [], examples: [] }; // interview-only profile
   const { output } = await generateText({
     model: modelFromEnv("extract").model,
     ...callSettings("extract"),
