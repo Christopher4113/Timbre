@@ -27,7 +27,7 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
-    autoSignIn: true,
+    requireEmailVerification: true, // no session until the email link is clicked
     revokeSessionsOnPasswordReset: true,
     resetPasswordTokenExpiresIn: 60 * 30,
     sendResetPassword: async ({ user, url }) => {
@@ -35,6 +35,19 @@ export const auth = betterAuth({
         to: user.email,
         subject: "Reset your Timbre password",
         text: `Reset your Timbre password: ${url}\n\nThis link expires in 30 minutes. If you did not ask for it, ignore this email.`,
+      });
+    },
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    sendOnSignIn: true, // an unverified login attempt re-sends the link
+    autoSignInAfterVerification: true,
+    expiresIn: 60 * 60 * 24,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: "Confirm your Timbre email",
+        text: `Confirm your email to finish creating your Timbre account: ${url}\n\nThis link expires in 24 hours. If you did not sign up, ignore this email.`,
       });
     },
   },
@@ -51,6 +64,7 @@ export const auth = betterAuth({
       "/sign-in/email": { window: 60, max: 5 },
       "/sign-up/email": { window: 60 * 10, max: 5 },
       "/request-password-reset": { window: 60 * 10, max: 3 },
+      "/send-verification-email": { window: 60 * 10, max: 3 },
     },
   },
   plugins: [nextCookies()], // must be last
