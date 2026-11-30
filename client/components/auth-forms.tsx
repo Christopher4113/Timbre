@@ -49,7 +49,10 @@ const OAUTH_ERRORS: Record<string, string> = {
   account_not_linked: "That email already has a password account. Log in with your password.",
 };
 
-export function SocialButtons({ error }: { error?: string }) {
+export type SocialProviders = { google: boolean; github: boolean };
+
+/** Only configured providers get a button (server passes which have keys). */
+export function SocialButtons({ error, providers }: { error?: string; providers: SocialProviders }) {
   const [message, setMessage] = useState(error ? (OAUTH_ERRORS[error] ?? "That sign-in didn't work. Try again.") : "");
 
   async function go(provider: "github" | "google") {
@@ -59,9 +62,12 @@ export function SocialButtons({ error }: { error?: string }) {
     else if (error) setMessage(messageFor(error, "That sign-in didn't work. Try again."));
   }
 
+  if (!providers.google && !providers.github) return null;
+
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={`grid gap-3 ${providers.google && providers.github ? "sm:grid-cols-2" : ""}`}>
+        {providers.google && (
         <button type="button" onClick={() => go("google")} className={btnSecondary}>
           <svg aria-hidden viewBox="0 0 24 24" className="size-5">
             <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z" />
@@ -71,12 +77,15 @@ export function SocialButtons({ error }: { error?: string }) {
           </svg>
           Google
         </button>
+        )}
+        {providers.github && (
         <button type="button" onClick={() => go("github")} className={btnSecondary}>
           <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="currentColor">
             <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.3 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.3v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3" />
           </svg>
           GitHub
         </button>
+        )}
       </div>
       {message && <p role="alert" className={errorText}>{message}</p>}
       <div className="flex items-center gap-3 py-2 text-sm text-faint">

@@ -69,3 +69,11 @@ export const auth = betterAuth({
   },
   plugins: [nextCookies()], // must be last
 });
+
+/** Which social sign-in buttons to show: only providers with both keys set. */
+export function socialProviders() {
+  return {
+    google: !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+    github: !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET),
+  };
+}
