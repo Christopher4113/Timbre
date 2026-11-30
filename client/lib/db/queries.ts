@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, count, desc, eq, max, sql } from "drizzle-orm";
 import { db } from "./client";
-import { aiUsage, comparisons, consents, interviews, profileJobs, profiles, samples, users } from "./schema";
+import { aiUsage, comparisons, consents, exportEvents, interviews, profileJobs, profiles, samples, users } from "./schema";
 import type { BuildInputs } from "@/lib/changes";
 import type { VoiceProfile } from "@/lib/schema";
 import type { JobStage } from "@/lib/samples";
@@ -233,4 +233,26 @@ export async function countComparisons(userId: string) {
     .from(comparisons)
     .where(eq(comparisons.userId, userId));
   return row;
+}
+
+// ---- Export tracking ----
+export type ExportKind = (typeof exportEvents.$inferInsert)["kind"];
+
+export async function logExport(userId: string, kind: ExportKind, profileVersion?: number) {
+  await db.insert(exportEvents).values({ userId, kind, profileVersion });
+}
+
+// ---- Admin metrics ----
+// Not user-scoped on purpose: only the admin metrics page calls this, after an admin check.
+// ponytail: loads every row and aggregates in JS; fine for tester-scale data, move to SQL aggregates past a few thousand users.
+export async function loadMetricsData() {
+  const [userRows, profileRows, sampleRows, interviewRows, comparisonRows, exportRows] = await Promise.all([
+    db.select({ id: users.id, email: users.email, createdAt: users.createdAt }).from(users),
+    db.select({ userId: profiles.userId }).from(profiles),
+    db.select({ userId: samples.userId }).from(samples),
+    db.select({ userId: interviews.userId, status: interviews.status }).from(interviews),
+    db.select({ userId: comparisons.userId, picked: comparisons.picked, sendAsIs: comparisons.sendAsIs, editDistance: comparisons.editDistance }).from(comparisons),
+    db.select({ userId: exportEvents.userId, kind: exportEvents.kind, createdAt: exportEvents.createdAt }).from(exportEvents),
+  ]);
+  return { users: userRows, profiles: profileRows, samples: sampleRows, interviews: interviewRows, comparisons: comparisonRows, exports: exportRows };
 }

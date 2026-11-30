@@ -4,12 +4,14 @@ import { useState } from "react";
 import { btnSecondary } from "@/lib/ui";
 
 /** Copy button with a short acid-on-ink toast. */
-export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+/** trackUrl: optional endpoint POSTed after a copy, for export metrics. Fire-and-forget. */
+export function CopyButton({ text, label = "Copy", trackUrl }: { text: string; label?: string; trackUrl?: string }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
     await navigator.clipboard.writeText(text);
     setCopied(true);
+    if (trackUrl) fetch(trackUrl, { method: "POST", keepalive: true }).catch(() => {});
     setTimeout(() => setCopied(false), 2000);
   }
 

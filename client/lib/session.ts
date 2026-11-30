@@ -53,3 +53,12 @@ export function displayName(user: { name?: string | null; email: string }) {
   const local = user.email.split("@")[0].replace(/[._-]+/g, " ").trim();
   return local.charAt(0).toUpperCase() + local.slice(1);
 }
+
+/** Emails allowed to see /admin pages (comma-separated ADMIN_EMAILS). */
+export function adminEmails() {
+  return (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+}
+
+export function isAdmin(user: { email: string }) {
+  return adminEmails().includes(user.email.toLowerCase());
+}
