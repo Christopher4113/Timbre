@@ -135,6 +135,16 @@ export const comparisons = pgTable("comparisons", {
   createdAt: createdAt(),
 });
 
+// When a user reaches the export page and actually takes a file. Drives the
+// "completion" and "time from sign-up to export" metrics in instructions.md section 17.
+export const exportEvents = pgTable("export_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: userId(),
+  kind: text("kind", { enum: ["view", "skill-md", "custom-instructions"] }).notNull(),
+  profileVersion: integer("profile_version"),
+  createdAt: createdAt(),
+});
+
 // Fixed-window counters for AI endpoints, keyed "<userId>:<bucket>".
 export const aiUsage = pgTable("ai_usage", {
   key: text("key").primaryKey(),

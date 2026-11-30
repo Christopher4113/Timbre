@@ -12,7 +12,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "test:db": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/db",
-    "eval:offline": "tsx scripts/eval-offline.ts"
+    "eval:offline": "tsx scripts/eval-offline.ts",
+    "vercel-build": "if [ \"$VERCEL_ENV\" = \"production\" ]; then drizzle-kit migrate; fi && next build"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.110",

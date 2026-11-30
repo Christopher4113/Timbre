@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { CopyButton } from "@/components/export/copy-block";
 import { NeedsProfile } from "@/components/needs-profile";
 import { PublishButton } from "@/components/publish-button";
 import { PageHeader } from "@/components/page-header";
 import { publishState } from "@/lib/build-profile";
 import { changeCount } from "@/lib/changes";
-import { getLatestProfile } from "@/lib/db/queries";
+import { getLatestProfile, logExport } from "@/lib/db/queries";
 import { CUSTOM_INSTRUCTIONS_LIMIT, renderCustomInstructions } from "@/lib/export/custom-instructions";
 import { renderSkillMd } from "@/lib/export/skill-md";
 import { VoiceProfile } from "@/lib/schema";
@@ -33,6 +34,7 @@ export default async function ExportPage() {
     );
   }
 
+  after(() => logExport(user.id, "view", row.version)); // reached export (completion metric)
   const profile = VoiceProfile.parse(row.data);
   const skill = renderSkillMd(profile, displayName(user));
   const instructions = renderCustomInstructions(profile);
@@ -93,7 +95,7 @@ export default async function ExportPage() {
             <span className="font-mono text-[13px] text-muted">
               {instructions.length.toLocaleString()} / {CUSTOM_INSTRUCTIONS_LIMIT.toLocaleString()} characters
             </span>
-            <CopyButton text={instructions} label="Copy block" />
+            <CopyButton text={instructions} label="Copy block" trackUrl="/api/export/custom-instructions" />
           </div>
         </section>
       </div>
