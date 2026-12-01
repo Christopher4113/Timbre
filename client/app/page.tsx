@@ -55,6 +55,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <a href="#how" className="rounded-full px-3.5 py-2 hover:bg-chip hover:text-ink">How it works</a>
             <a href="#demo" className="rounded-full px-3.5 py-2 hover:bg-chip hover:text-ink">Blind test</a>
             <a href="#privacy" className="rounded-full px-3.5 py-2 hover:bg-chip hover:text-ink">Privacy</a>
+            <Link href="/sample" className="rounded-full px-3.5 py-2 hover:bg-chip hover:text-ink">Sample</Link>
           </nav>
           <Link href="/login" className="inline-flex min-h-10 items-center rounded-full bg-ember-deep px-5 text-sm font-bold text-white transition-shadow hover:shadow-glow-ember">
             Sign in
@@ -88,7 +89,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   </div>
                 </form>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-1">
-                  <a href="#how" className={btnSecondary}>See how it works</a>
+                  <Link href="/sample" className={btnSecondary}>See a sample profile</Link>
                   <p className="text-[13px] text-muted">Email, Google or GitHub. Free while we test. About 20 minutes.</p>
                 </div>
               </div>

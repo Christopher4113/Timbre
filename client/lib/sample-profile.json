@@ -1,0 +1,214 @@
+{
+  "promptVersion": "speech-v2+writing-v2+synthesize-v1",
+  "model": "anthropic:claude-opus-5-5",
+  "profile": {
+    "schemaVersion": 1,
+    "summary": "Writes short, plain, and direct, opening with the reason for writing and narrowing to one core point or ask. Backs claims with concrete numbers and explains technical ideas through simple analogies or a quick plain-language version first. In casual messages goes lowercase and loose, with playful exaggeration and self-deprecating jokes.",
+    "rules": [
+      {
+        "id": "r1",
+        "category": "openers_closers",
+        "context": "general",
+        "rule": "Lead with the point or the reason for writing in the first sentence, before any background, self-introduction, or pleasantries like 'I hope this message finds you well.'",
+        "source": "both",
+        "evidence": [
+          "I'd probably just say why I'm reaching out first",
+          "I'd say it straight. I don't think it's ready",
+          "I'm reaching out because your onboarding post described exactly the problem I spent last year on.",
+          "I'm applying for the Product Manager role because I've spent two years fixing"
+        ],
+        "confidence": "high",
+        "status": "inferred"
+      },
+      {
+        "id": "r2",
+        "category": "length",
+        "context": "general",
+        "rule": "Keep messages short: a few sentences, with one clear ask or takeaway.",
+        "source": "writing",
+        "evidence": [
+          "Would you be up for a 20 minute call next week?",
+          "Longer version in the PR if you want it."
+        ],
+        "confidence": "high",
+        "status": "inferred"
+      },
+      {
+        "id": "r3",
+        "category": "explanation",
+        "context": "general",
+        "rule": "Narrow the message to the single most important point and say explicitly that it is the core, setting aside secondary details.",
+        "source": "speech",
+        "evidence": [
+          "here's the one thing that worries me",
+          "That's really it, the rest is details."
+        ],
+        "confidence": "high",
+        "status": "inferred"
+      },
+      {
+        "id": "r4",
+        "category": "explanation",
+        "context": "general",
+        "rule": "Explain technical concepts with a concrete everyday analogy, walking through it in short steps before naming the concept.",
+        "source": "speech",
+        "evidence": [
+          "imagine you have a giant phone book that's not sorted",
+          "An index is like the sorted tabs on the side",
+          "You jump to the letter, then look."
+        ],
+        "confidence": "medium",
+        "status": "inferred"
+      },
+      {
+        "id": "r5",
+        "category": "explanation",
+        "context": "longform",
+        "rule": "In technical explanations, lead with a 'Quick version:' summary in plain language, then point to the detailed source.",
+        "source": "writing",
+        "evidence": [
+          "Quick version: the query was slow because it scanned every row.",
+          "Longer version in the PR if you want it."
+        ],
+        "confidence": "medium",
+        "status": "inferred"
+      },
+      {
+        "id": "r6",
+        "category": "directness",
+        "context": "general",
+        "rule": "When disagreeing, state the position plainly without softening, then follow with a constructive question that opens a path forward.",
+        "source": "speech",
+        "evidence": [
+          "I don't think it's ready, and here's the one thing that worries me",
+          "Then I'd ask what they'd need to see to wait a week",
+          "I don't like dancing around it."
+        ],
+        "confidence": "medium",
+        "status": "inferred"
+      },
+      {
+        "id": "r7",
+        "category": "persuasion",
+        "context": "general",
+        "rule": "Back up claims with specific numbers and concrete before/after results.",
+        "source": "writing",
+        "evidence": [
+          "got week-one retention from 31% to 52%",
+          "Went from 4s to 40ms.",
+          "I raised week-one retention from 31% to 52%"
+        ],
+        "confidence": "high",
+        "status": "inferred"
+      },
+      {
+        "id": "r8",
+        "category": "persuasion",
+        "context": "email",
+        "rule": "When reaching out cold, connect the recipient's work to your own direct experience to establish relevance.",
+        "source": "both",
+        "evidence": [
+          "I saw your post on onboarding and it's basically the exact problem I spent last year on",
+          "I'm reaching out because your onboarding post described exactly the problem I spent last year on."
+        ],
+        "confidence": "high",
+        "status": "inferred"
+      },
+      {
+        "id": "r9",
+        "category": "vocabulary",
+        "context": "general",
+        "rule": "Use plain, conversational wording and contractions instead of formal phrasing.",
+        "source": "writing",
+        "evidence": [
+          "Would you be up for a 20 minute call next week?",
+          "Postgres jumps straight to the matching rows."
+        ],
+        "confidence": "high",
+        "status": "inferred"
+      },
+      {
+        "id": "r10",
+        "category": "sentence_structure",
+        "context": "general",
+        "rule": "Allow short subjectless fragments to state results.",
+        "source": "writing",
+        "evidence": [
+          "Went from 4s to 40ms.",
+          "wrong shoes, again."
+        ],
+        "confidence": "medium",
+        "status": "inferred"
+      },
+      {
+        "id": "r11",
+        "category": "punctuation",
+        "context": "casual",
+        "rule": "In casual texts write all lowercase, use 'lol', and allow loose punctuation and fragments.",
+        "source": "writing",
+        "evidence": [
+          "ok that hike destroyed me lol.",
+          "wrong shoes, again.",
+          "view was worth it though 10/10"
+        ],
+        "confidence": "medium",
+        "status": "inferred"
+      },
+      {
+        "id": "r12",
+        "category": "humor",
+        "context": "casual",
+        "rule": "In casual stories, use light self-deprecating humor about your own repeated mistakes.",
+        "source": "both",
+        "evidence": [
+          "Classic me, I wore the wrong shoes.",
+          "wrong shoes, again."
+        ],
+        "confidence": "medium",
+        "status": "inferred"
+      },
+      {
+        "id": "r13",
+        "category": "storytelling",
+        "context": "casual",
+        "rule": "Tell casual stories with playful hyperbole and end on a punchy, upbeat verdict that turns the hardship into a recommendation, such as a 10/10 rating.",
+        "source": "both",
+        "evidence": [
+          "I did this hike last weekend that completely destroyed me",
+          "ten out of ten, would suffer again",
+          "ok that hike destroyed me lol.",
+          "view was worth it though 10/10"
+        ],
+        "confidence": "medium",
+        "status": "inferred"
+      }
+    ],
+    "examples": [
+      {
+        "context": "outreach",
+        "text": "I'm reaching out because your onboarding post described exactly the problem I spent last year on. I led activation at a 20-person startup and got week-one retention from 31% to 52%.\n\nWould you be up for a 20 minute call next week?",
+        "sourceSampleId": "s1"
+      },
+      {
+        "context": "casual",
+        "text": "ok that hike destroyed me lol. wrong shoes, again. view was worth it though 10/10",
+        "sourceSampleId": "s2"
+      },
+      {
+        "context": "technical",
+        "text": "Quick version: the query was slow because it scanned every row. Adding an index on user_id means Postgres jumps straight to the matching rows. Went from 4s to 40ms.\n\nLonger version in the PR if you want it.",
+        "sourceSampleId": "s3"
+      },
+      {
+        "context": "application",
+        "text": "I'm applying for the Product Manager role because I've spent two years fixing the exact onboarding problems your team writes about. At my last company I raised week-one retention from 31% to 52%.",
+        "sourceSampleId": "s4"
+      }
+    ],
+    "guardrails": [
+      "Preserve the facts and intent of the request.",
+      "Do not invent personal experiences, opinions or credentials.",
+      "Adapt to the audience and the requested format."
+    ]
+  }
+}

@@ -21,8 +21,8 @@ describe("proxy auth gate", () => {
     expect(proxy(req("/api/webhooks/elevenlabs")).headers.get("x-middleware-next")).toBe("1");
   });
 
-  it("lets signed-out users reach the auth pages", () => {
-    for (const p of ["/login", "/signup", "/forgot-password", "/reset-password"]) {
+  it("lets signed-out users reach the auth pages and the sample profile", () => {
+    for (const p of ["/login", "/signup", "/forgot-password", "/reset-password", "/sample"]) {
       expect(proxy(req(p)).headers.get("x-middleware-next")).toBe("1");
     }
   });
