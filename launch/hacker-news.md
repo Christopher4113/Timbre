@@ -12,24 +12,26 @@
 **Title** (80 char max, no emoji, no hype words):
 
 ```
-Show HN: Timbre – A 10-minute voice interview that teaches AI how you write
+Show HN: Timbre – Make your AI agents sound like you
 ```
 
 Alternatives:
 
 ```
-Show HN: Timbre – Turn how you talk and write into a SKILL.md for Claude
-Show HN: Timbre – Readable, editable voice profiles you can export to any LLM
+Show HN: Timbre – Teach Claude and ChatGPT to write like you
+Show HN: Timbre – A SKILL.md that makes Claude write like you
 ```
 
 **URL:** `https://www.timbreai.net`
 
-**Text:** leave empty. Post the text below as the first comment right after submitting.
+**Text:** leave empty. Post your own version of the outline below as the first comment right after submitting.
 
 ## First comment (post within a minute of submitting)
 
+This is an outline, not text to paste. HN's guidelines ask people not to post AI-generated or AI-edited comments, so write it in your own words. The backstory in the first paragraph is a placeholder: replace it with your real reason.
+
 ```
-Hi HN, I built Timbre because every AI draft I got sounded like the same polite stranger. Pasting "write like me" prompts never stuck, and I couldn't see what the model thought my style was.
+Hi HN, Timbre makes your AI agents sound more like you. I built it because every AI draft I got sounded like the same polite stranger. Pasting "write like me" prompts never stuck, and I couldn't see what the model thought my style was.
 
 How it works:
 
@@ -72,7 +74,7 @@ I'd love feedback on two things: does the profile read like you, and in the blin
 1. Log in to news.ycombinator.com. An account with some history and karma is better than a brand-new one; new accounts show a green name and get more scrutiny.
 2. Open https://news.ycombinator.com/submit.
 3. Paste the title, paste the URL, leave text empty, submit.
-4. Open your post and add the first comment above.
+4. Open your post and add your own first comment, based on the outline above.
 5. Share the link with friends only as "here's my launch", never "please upvote". HN detects vote rings and buries the post.
 6. Don't delete and resubmit if it doesn't take off. If it gets little traction, you can email hn@ycombinator.com and ask about the second-chance pool, or repost after a few weeks with real changes.
 
