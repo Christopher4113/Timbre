@@ -1,6 +1,6 @@
 # Voice-over script (52 seconds)
 
-`./make.sh` records the site, adds `voiceover.m4a` and writes `takes/timbre-demo.mp4` and `.srt`. The raw `voiceover.m4a` is not in Git. For a new recording, replace `voiceover.m4a` and update the phrase times in `mix.py`.
+`./make.sh` records the site, adds `voiceover.m4a` and writes `takes/timbre-demo.mp4` and `.srt`, the copy at `timbreai.net/demo.mp4` and the README preview. The raw `voiceover.m4a` is not in Git. For a new recording, replace `voiceover.m4a` and update the phrase times in `mix.py`.
 
 | Starts | On screen | Say |
 |---|---|---|

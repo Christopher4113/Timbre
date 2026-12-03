@@ -13,9 +13,9 @@
 
 [Live app](https://www.timbreai.net) · [Build spec](instructions.md) · [Design system](docs/design-instructions.md)
 
-<a href="launch/demo/timbre-demo.mp4"><img src="launch/demo/poster.jpg" alt="Play the 52-second Timbre demo" width="800"></a>
+<a href="https://www.timbreai.net/demo.mp4"><img src="launch/demo/preview.gif" alt="Timbre demo: two drafts compared, a rule with the quotes it came from, and the Claude and ChatGPT exports" width="800"></a>
 
-**[Watch the demo](launch/demo/timbre-demo.mp4)** (52 seconds, with sound)
+**[Watch the full demo with sound](https://www.timbreai.net/demo.mp4)** (52 seconds)
 
 </div>
 
