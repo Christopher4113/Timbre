@@ -13,6 +13,10 @@
 
 [Live app](https://www.timbreai.net) · [Build spec](instructions.md) · [Design system](docs/design-instructions.md)
 
+<a href="launch/demo/timbre-demo.mp4"><img src="launch/demo/poster.jpg" alt="Play the 52-second Timbre demo" width="800"></a>
+
+**[Watch the demo](launch/demo/timbre-demo.mp4)** (52 seconds, with sound)
+
 </div>
 
 ---
