@@ -13,6 +13,10 @@
 
 [Live app](https://www.timbreai.net) · [Build spec](instructions.md) · [Design system](docs/design-instructions.md)
 
+<a href="https://www.timbreai.net/demo.mp4"><img src="launch/demo/preview.gif" alt="Timbre demo: two drafts compared, a rule with the quotes it came from, and the Claude and ChatGPT exports" width="800"></a>
+
+**[Watch the full demo with sound](https://www.timbreai.net/demo.mp4)** (52 seconds)
+
 </div>
 
 ---

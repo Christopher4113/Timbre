@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
-import { proxy } from "@/proxy";
+import { config, proxy } from "@/proxy";
 
 const req = (path: string, cookie?: string) =>
   new NextRequest(`http://localhost${path}`, { headers: cookie ? { cookie } : {} });
@@ -29,5 +29,11 @@ describe("proxy auth gate", () => {
 
   it("lets requests with a session cookie through", () => {
     expect(proxy(req("/onboarding", "better-auth.session_token=abc")).headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("skips static files, including the demo video the README links to", () => {
+    const matcher = new RegExp(`^${config.matcher[0]}$`);
+    expect(matcher.test("/demo.mp4")).toBe(false);
+    expect(matcher.test("/onboarding")).toBe(true);
   });
 });
