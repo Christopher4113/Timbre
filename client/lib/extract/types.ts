@@ -22,6 +22,8 @@ export type Sample = z.infer<typeof Sample>;
 export const PipelineInput = z
   .object({
     name: z.string().default("the user"),
+    // The voice's setting from its starter route ("Workplace communication..."). Empty for blank.
+    focus: z.string().default(""),
     turns: z.array(Turn),
     samples: z.array(Sample),
   })

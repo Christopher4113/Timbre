@@ -1,16 +1,17 @@
 # Timbre interview agent (version interview-agent-v2)
 
 Mirror of what is configured in the ElevenLabs dashboard. Update both together.
-The app passes two dynamic variables when it starts a session: `opening` and `questions`.
+The app passes two dynamic variables when it starts a session: `opening` and `questions`. Both come from the voice's starter route, so one agent serves every route.
 
 ## Dashboard settings
 
 - First message: `{{opening}}`
-- Client tool `mark_scenario`, parameter `name` (string, required), enum values:
-  `hometown`, `childhood_story`, `explain_something`, `disagreement`, `recommendation`
+- Client tool `mark_scenario`, parameter `name` (string, required), **no enum**. Each voice's starter
+  route (`lib/starters.ts`) has its own question ids, and the client ignores ids that aren't in the
+  current voice's list, so the dashboard must accept any string.
 - Agent settings, Conversational behavior: Take turn after silence `15` seconds, Turn eagerness `Patient`
 - For Preview testing, set dynamic variable placeholders: `opening` = "Hi, ready for the first question?",
-  `questions` = the five questions from `lib/interview.ts`
+  `questions` = the five blank-starter questions from `lib/starters.ts`
 
 ## System prompt
 

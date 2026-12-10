@@ -8,6 +8,7 @@ import { traced } from "@/lib/langfuse";
 import { modelFromEnv } from "@/lib/llm";
 import { VoiceProfile } from "@/lib/schema";
 import { apiUser } from "@/lib/session";
+import { activeVoice } from "@/lib/voices";
 
 export const maxDuration = 120;
 
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
   const body = Body.safeParse(await req.json().catch(() => null));
   if (!body.success) return Response.json({ error: "bad_request" }, { status: 400 });
 
-  const row = await getLatestProfile(auth.user.id);
+  const row = await getLatestProfile(await activeVoice(auth.user.id));
   if (!row) return Response.json({ error: "no_profile" }, { status: 409 });
   const profile = VoiceProfile.parse(row.data);
 

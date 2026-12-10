@@ -62,6 +62,18 @@ export const rateLimits = pgTable("rate_limits", {
 const userId = () => text("user_id").notNull().references(() => users.id, { onDelete: "cascade" });
 const createdAt = () => timestamp("created_at").notNull().defaultNow();
 
+// A user can have several voices (work, friends, family...). Samples, interviews,
+// profile versions and build jobs each belong to one voice.
+export const voices = pgTable("voices", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: userId(),
+  name: text("name").notNull(),
+  // Which starter route it was created from (lib/starters.ts). Picks the interview questions and build focus.
+  starter: text("starter").notNull().default("blank"),
+  createdAt: createdAt(),
+});
+const voiceId = () => uuid("voice_id").notNull().references(() => voices.id, { onDelete: "cascade" });
+
 export const consents = pgTable("consents", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: userId(),
@@ -73,6 +85,7 @@ export const consents = pgTable("consents", {
 export const interviews = pgTable("interviews", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: userId(),
+  voiceId: voiceId(),
   conversationId: text("conversation_id").notNull().unique(),
   transcript: jsonb("transcript"),
   scenarioSegments: jsonb("scenario_segments"),
@@ -83,6 +96,7 @@ export const interviews = pgTable("interviews", {
 export const samples = pgTable("samples", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: userId(),
+  voiceId: voiceId(),
   context: text("context", { enum: ["casual", "email", "social", "longform", "other", "outreach", "application", "technical"] }).notNull(),
   text: text("text").notNull(),
   aiDraft: text("ai_draft"),
@@ -94,6 +108,7 @@ export const profiles = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     userId: userId(),
+    voiceId: voiceId(),
     version: integer("version").notNull(),
     parentVersion: integer("parent_version"),
     data: jsonb("data").$type<VoiceProfile>().notNull(),
@@ -104,12 +119,13 @@ export const profiles = pgTable(
     inputs: jsonb("inputs").$type<BuildInputs>(),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex("profiles_user_version").on(t.userId, t.version)],
+  (t) => [uniqueIndex("profiles_voice_version").on(t.voiceId, t.version)],
 );
 
 export const profileJobs = pgTable("profile_jobs", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: userId(),
+  voiceId: voiceId(),
   status: text("status").notNull().default("queued"),
   // While running: which pipeline step is in progress (see JOB_STAGES), so the build screen shows real progress.
   stage: text("stage"),

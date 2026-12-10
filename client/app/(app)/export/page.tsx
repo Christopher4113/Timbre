@@ -8,9 +8,10 @@ import { publishState } from "@/lib/build-profile";
 import { changeCount } from "@/lib/changes";
 import { getLatestProfile, logExport } from "@/lib/db/queries";
 import { CUSTOM_INSTRUCTIONS_LIMIT, renderCustomInstructions } from "@/lib/export/custom-instructions";
-import { renderSkillMd } from "@/lib/export/skill-md";
+import { renderSkillMd, skillName } from "@/lib/export/skill-md";
 import { VoiceProfile } from "@/lib/schema";
 import { displayName, requireConsentedUser } from "@/lib/session";
+import { activeVoice } from "@/lib/voices";
 import { btnPrimary, card } from "@/lib/ui";
 
 /** Light syntax accents for the SKILL.md preview: frontmatter keys and headings in acid. */
@@ -23,12 +24,13 @@ function SkillLine({ line }: { line: string }) {
 
 export default async function ExportPage() {
   const user = await requireConsentedUser();
-  const [row, publish] = await Promise.all([getLatestProfile(user.id), publishState(user.id)]);
+  const voice = await activeVoice(user.id);
+  const [row, publish] = await Promise.all([getLatestProfile(voice), publishState(voice)]);
 
   if (!row) {
     return (
       <div className="space-y-10">
-        <PageHeader tag="step 5 of 5" title="Export" />
+        <PageHeader tag={`${voice.name} · step 5 of 5`} title="Export" />
         <NeedsProfile />
       </div>
     );
@@ -36,13 +38,13 @@ export default async function ExportPage() {
 
   after(() => logExport(user.id, "view", row.version)); // reached export (completion metric)
   const profile = VoiceProfile.parse(row.data);
-  const skill = renderSkillMd(profile, displayName(user));
+  const skill = renderSkillMd(profile, displayName(user), voice);
   const instructions = renderCustomInstructions(profile);
   const unpublished = changeCount(publish.changes);
 
   return (
     <div className="space-y-10">
-      <PageHeader tag="step 5 of 5" title="Take your voice with you">
+      <PageHeader tag={`${voice.name} · step 5 of 5`} title="Take your voice with you">
         Exporting version {row.version} with {profile.rules.length} rules.{" "}
         <Link href="/review" className="font-medium text-ink underline underline-offset-4">Edit rules</Link>
       </PageHeader>
@@ -73,7 +75,7 @@ export default async function ExportPage() {
             <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-[13px] text-white/70">SKILL.md</span>
           </div>
           <p className="px-6 text-[15px] leading-relaxed text-white/65">
-            Download the file and add it as a skill in Claude, inside a folder named <code className="font-mono text-[13px] text-white">personal-voice</code>.
+            Download the file and add it as a skill in Claude, inside a folder named <code className="font-mono text-[13px] text-white">{skillName(voice)}</code>. Each voice is its own skill, so Claude picks the right one for the task.
           </p>
           <pre aria-label="SKILL.md preview" className="mx-3 mt-5 max-h-96 overflow-auto whitespace-pre-wrap rounded-[20px] bg-ink-800 p-5 font-mono text-[13px] leading-relaxed text-white/80">
             {skill.split("\n").map((l, i) => <SkillLine key={i} line={l} />)}

@@ -9,10 +9,11 @@ import { rebuildWithInterviewAction, resetInterviewAction } from "@/app/(app)/in
 import { REBUILD_ERRORS } from "@/lib/changes";
 import { VoiceOrb } from "@/components/voice-orb";
 import { Waveform } from "@/components/waveform";
-import { SCENARIOS, sessionVariables, type Segment } from "@/lib/interview";
+import { sessionVariables, type Segment } from "@/lib/interview";
+import type { Question } from "@/lib/starters";
 import { btnPrimary, btnQuiet, btnSecondary, errorText } from "@/lib/ui";
 
-type Props = { initialAnswered: string[]; hasProfile: boolean };
+type Props = { voiceId: string; starter: { questions: readonly Question[]; topic: string }; initialAnswered: string[]; hasProfile: boolean };
 
 export function InterviewSession(props: Props) {
   return (
@@ -26,9 +27,10 @@ export function InterviewSession(props: Props) {
 type Phase = "idle" | "starting" | "live" | "paused" | "finished";
 
 
-function Session({ initialAnswered, hasProfile }: Props) {
+function Session({ voiceId, starter, initialAnswered, hasProfile }: Props) {
   const router = useRouter();
-  const total = SCENARIOS.length;
+  const questions = starter.questions;
+  const total = questions.length;
   const [answered, setAnswered] = useState<string[]>(initialAnswered);
   const [phase, setPhase] = useState<Phase>(initialAnswered.length === total ? "finished" : initialAnswered.length ? "paused" : "idle");
   const [current, setCurrent] = useState<string | null>(null);
@@ -104,10 +106,10 @@ function Session({ initialAnswered, hasProfile }: Props) {
 
     conversation.startSession({
       signedUrl,
-      dynamicVariables: sessionVariables(answeredRef.current),
+      dynamicVariables: sessionVariables(answeredRef.current, starter),
       clientTools: {
         mark_scenario: ({ name }: { name?: unknown }) => {
-          if (typeof name !== "string" || !SCENARIOS.some((s) => s.name === name)) return "ignored";
+          if (typeof name !== "string" || !questions.some((s) => s.name === name)) return "ignored";
           segments.current.push({ name, atSec: Math.round((Date.now() - connectedAt.current) / 1000) });
           setCurrent(name);
           return "ok";
@@ -128,7 +130,7 @@ function Session({ initialAnswered, hasProfile }: Props) {
         const r = await fetch("/api/interviews", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ conversationId }),
+          body: JSON.stringify({ conversationId, voiceId }),
         });
         if (r.ok) interviewId.current = ((await r.json()) as { id: string }).id;
       },
@@ -174,7 +176,7 @@ function Session({ initialAnswered, hasProfile }: Props) {
   const live = phase === "live";
   const agentTalking = live && conversation.isSpeaking;
   const clock = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
-  const currentQuestion = SCENARIOS.find((s) => s.name === current);
+  const currentQuestion = questions.find((s) => s.name === current);
   const count = `${answered.length} of ${total}`;
 
   const redoControl = confirmRedo ? (
@@ -189,7 +191,7 @@ function Session({ initialAnswered, hasProfile }: Props) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-      <QuestionList answered={answered} current={current} />
+      <QuestionList questions={questions} answered={answered} current={current} />
 
       <div className="relative min-h-[520px] overflow-hidden rounded-panel border border-line bg-surface shadow-soft">
         <Image src="/assets/hero-mesh-dusk.webp" alt="" fill sizes="(min-width: 1024px) 860px, 100vw" className="scale-110 object-cover opacity-60 blur-2xl" />
@@ -210,7 +212,7 @@ function Session({ initialAnswered, hasProfile }: Props) {
             {phase === "idle" ? (
               <div className="space-y-4">
                 <p className="text-muted">
-                  Up to five short questions about you, like where you grew up or a story from when you were a kid. Answer one or all five, pause anytime, and come back later. Headphones help.
+                  Up to {total} short questions about {starter.topic}. Answer one or all of them, pause anytime, and come back later. Headphones help.
                 </p>
                 <button type="button" onClick={start} className={btnPrimary}>Start interview</button>
               </div>
@@ -282,13 +284,13 @@ function Session({ initialAnswered, hasProfile }: Props) {
   );
 }
 
-function QuestionList({ answered, current }: { answered: string[]; current: string | null }) {
+function QuestionList({ questions, answered, current }: { questions: readonly Question[]; answered: string[]; current: string | null }) {
   return (
     <aside aria-labelledby="questions-h" className="rounded-panel bg-tray p-4">
       <h2 id="questions-h" className="px-2 pb-1 pt-1 font-semibold text-ink">Questions</h2>
-      <p className="px-2 pb-3 text-sm text-muted">{answered.length} of {SCENARIOS.length} answered · any number is fine</p>
+      <p className="px-2 pb-3 text-sm text-muted">{answered.length} of {questions.length} answered · any number is fine</p>
       <ol className="space-y-2">
-        {SCENARIOS.map((s) => {
+        {questions.map((s) => {
           const done = answered.includes(s.name);
           const now = current === s.name && !done;
           return (

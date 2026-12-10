@@ -4,6 +4,7 @@ import { SampleEditor } from "@/components/samples/sample-editor";
 import { buildReadiness } from "@/lib/build-profile";
 import { listSamples } from "@/lib/db/queries";
 import { requireConsentedUser } from "@/lib/session";
+import { activeVoice } from "@/lib/voices";
 import { btnPrimary, btnQuiet, card, CONTEXT_TONE, tray } from "@/lib/ui";
 import { MAX_SAMPLES, MIN_SAMPLES } from "@/lib/samples";
 import { CONTEXT_LABELS } from "@/lib/schema";
@@ -17,13 +18,14 @@ const ERRORS: Record<string, string> = {
 
 export default async function SamplesPage({ searchParams }: PageProps<"/samples">) {
   const user = await requireConsentedUser();
-  const [samples, readiness] = await Promise.all([listSamples(user.id), buildReadiness(user.id)]);
+  const voice = await activeVoice(user.id);
+  const [samples, readiness] = await Promise.all([listSamples(voice), buildReadiness(voice)]);
   const { error } = await searchParams;
   const ready = readiness.ready; // 3+ samples, or at least one answered interview question
 
   return (
     <div className="space-y-10">
-      <PageHeader tag="step 2 of 5" title="Writing samples">
+      <PageHeader tag={`${voice.name} · step 2 of 5`} title="Writing samples">
         Paste {MIN_SAMPLES} to {MAX_SAMPLES} things you wrote yourself: texts, emails, posts, notes, anything. A mix works best. Remove anything private first. Samples are sent to our AI model provider to build your profile.
       </PageHeader>
 

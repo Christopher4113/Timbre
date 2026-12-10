@@ -54,8 +54,9 @@ export function assembleProfile(merged: Merged, input: PipelineInput, examples: 
   });
 }
 
-export function synthesizePrompt(speech: Candidate[], writing: Candidate[]) {
+export function synthesizePrompt(speech: Candidate[], writing: Candidate[], focus = "") {
   return [
+    ...(focus ? [`This profile is for one setting: ${focus} Prefer rules that matter there.`] : []),
     "Candidate rules from the voice interview:",
     wrap("candidates", JSON.stringify(speech, null, 1), { source: "speech" }),
     "Candidate rules from the writing samples:",
@@ -73,7 +74,7 @@ export async function synthesize(input: PipelineInput, speech: Candidate[], writ
         ...callSettings("extract"),
         telemetry: { functionId: "synthesize" },
         system: SYNTHESIZE_SYSTEM,
-        prompt: synthesizePrompt(speech, writing.candidates),
+        prompt: synthesizePrompt(speech, writing.candidates, input.focus),
         output: Output.object({ schema: Merged }),
       });
       const profile = assembleProfile(output, input, writing.examples);

@@ -1,7 +1,8 @@
 import "server-only";
-import { and, asc, count, desc, eq, max, sql } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+import { and, asc, count, desc, eq, getTableColumns, max, sql } from "drizzle-orm";
 import { db } from "./client";
-import { aiUsage, comparisons, consents, exportEvents, interviews, profileJobs, profiles, samples, users } from "./schema";
+import { aiUsage, comparisons, consents, exportEvents, interviews, profileJobs, profiles, samples, users, voices } from "./schema";
 import type { BuildInputs } from "@/lib/changes";
 import type { VoiceProfile } from "@/lib/schema";
 import type { JobStage } from "@/lib/samples";
@@ -9,6 +10,14 @@ import { LIMITS, type LimitBucket } from "@/lib/rate-limit";
 
 // Every function takes userId and scopes by it. Drizzle parameterizes all values;
 // never build SQL with string concatenation or sql.raw on user input.
+// Voice data (samples, interviews, profiles, jobs) takes a VoiceRef and filters by both
+// the voice and its owner, so a voice id alone never reaches another user's rows.
+
+export type Voice = typeof voices.$inferSelect;
+export type VoiceRef = Pick<Voice, "id" | "userId">;
+
+const inVoice = (t: typeof samples | typeof interviews | typeof profiles | typeof profileJobs, v: VoiceRef) =>
+  and(eq(t.voiceId, v.id), eq(t.userId, v.userId));
 
 export async function getLatestConsent(userId: string) {
   const [row] = await db.select().from(consents).where(eq(consents.userId, userId)).orderBy(desc(consents.acceptedAt)).limit(1);
@@ -51,6 +60,12 @@ export async function deleteInterviews(userId: string) {
   return rows.map((r) => r.conversationId);
 }
 
+/** Interview redo: every session of this voice's interview. Returns ElevenLabs conversation ids. */
+export async function deleteVoiceInterviews(v: VoiceRef) {
+  const rows = await db.delete(interviews).where(inVoice(interviews, v)).returning({ conversationId: interviews.conversationId });
+  return rows.map((r) => r.conversationId);
+}
+
 export async function deleteSamples(userId: string) {
   const rows = await db.delete(samples).where(eq(samples.userId, userId)).returning({ id: samples.id });
   return rows.length;
@@ -81,48 +96,111 @@ export async function getDataCounts(userId: string) {
   return { interviews: interviewCount, samples: sampleCount, profiles: profileCount, comparisons: comparisonCount };
 }
 
+// ---- Voices ----
+export async function listVoices(userId: string) {
+  return db.select().from(voices).where(eq(voices.userId, userId)).orderBy(asc(voices.createdAt));
+}
+
+/** Voices with their latest version number (null before the first build) and sample count, for the voices page. */
+export async function listVoiceSummaries(userId: string) {
+  return db
+    .select({
+      ...getTableColumns(voices),
+      // Spelled out: inside a select list drizzle prints columns unqualified, so voices.id would bind to the subquery's own id.
+      version: sql<number | null>`(select max(p.version) from profiles p where p.voice_id = "voices"."id")`,
+      samples: sql<number>`(select count(*) from samples s where s.voice_id = "voices"."id")::int`,
+    })
+    .from(voices)
+    .where(eq(voices.userId, userId))
+    .orderBy(asc(voices.createdAt));
+}
+
+export async function getVoice(userId: string, id: string) {
+  const [row] = await db.select().from(voices).where(and(eq(voices.id, id), eq(voices.userId, userId)));
+  return row ?? null;
+}
+
+export async function createVoice(userId: string, v: { name: string; starter: string }) {
+  const [row] = await db.insert(voices).values({ userId, name: v.name, starter: v.starter }).returning();
+  return row;
+}
+
+export async function renameVoice(userId: string, id: string, name: string) {
+  await db.update(voices).set({ name }).where(and(eq(voices.id, id), eq(voices.userId, userId)));
+}
+
+/**
+ * Copies a voice's samples and its latest profile into a new voice. Interviews stay with the
+ * original: each is tied to one ElevenLabs conversation, and the copy's starter may ask other questions.
+ */
+export async function duplicateVoice(userId: string, id: string, name: string) {
+  const from = await getVoice(userId, id);
+  if (!from) return null;
+  const [rows, [latest]] = await Promise.all([
+    db.select().from(samples).where(inVoice(samples, from)).orderBy(asc(samples.createdAt)),
+    db.select().from(profiles).where(inVoice(profiles, from)).orderBy(desc(profiles.version)).limit(1),
+  ]);
+  // neon-http has no interactive transactions; a batch runs as one, so the id is made here.
+  const copy = { id: randomUUID(), userId, name, starter: from.starter };
+  await db.batch([
+    db.insert(voices).values(copy),
+    ...(rows.length ? [db.insert(samples).values(rows.map((r) => ({ userId, voiceId: copy.id, context: r.context, text: r.text, aiDraft: r.aiDraft })))] : []),
+    ...(latest ? [db.insert(profiles).values({ userId, voiceId: copy.id, version: 1, data: latest.data, source: "copy", promptVersion: latest.promptVersion, model: latest.model })] : []),
+  ]);
+  return copy;
+}
+
+/** Deletes a voice; its samples, interviews, versions and jobs cascade. Returns ElevenLabs conversation ids for cleanup. */
+export async function deleteVoice(userId: string, id: string) {
+  const voice = await getVoice(userId, id);
+  if (!voice) return [];
+  const conversationIds = (await db.select({ id: interviews.conversationId }).from(interviews).where(inVoice(interviews, voice))).map((r) => r.id);
+  await db.delete(voices).where(and(eq(voices.id, id), eq(voices.userId, userId)));
+  return conversationIds;
+}
+
 // ---- Samples ----
 export type SampleContext = (typeof samples.$inferInsert)["context"];
 
-export async function listSamples(userId: string) {
-  return db.select().from(samples).where(eq(samples.userId, userId)).orderBy(asc(samples.createdAt));
+export async function listSamples(v: VoiceRef) {
+  return db.select().from(samples).where(inVoice(samples, v)).orderBy(asc(samples.createdAt));
 }
 
-export async function countSamples(userId: string) {
-  const [row] = await db.select({ n: count() }).from(samples).where(eq(samples.userId, userId));
+export async function countSamples(v: VoiceRef) {
+  const [row] = await db.select({ n: count() }).from(samples).where(inVoice(samples, v));
   return row.n;
 }
 
-export async function addSample(userId: string, s: { context: SampleContext; text: string; aiDraft?: string | null }) {
-  await db.insert(samples).values({ userId, context: s.context, text: s.text, aiDraft: s.aiDraft || null });
+export async function addSample(v: VoiceRef, s: { context: SampleContext; text: string; aiDraft?: string | null }) {
+  await db.insert(samples).values({ userId: v.userId, voiceId: v.id, context: s.context, text: s.text, aiDraft: s.aiDraft || null });
 }
 
-export async function deleteSample(userId: string, id: string) {
-  await db.delete(samples).where(and(eq(samples.id, id), eq(samples.userId, userId)));
+export async function deleteSample(v: VoiceRef, id: string) {
+  await db.delete(samples).where(and(eq(samples.id, id), inVoice(samples, v)));
 }
 
 // ---- Interviews ----
-export async function listReadyInterviews(userId: string) {
-  return db.select().from(interviews).where(and(eq(interviews.userId, userId), eq(interviews.status, "ready")));
+export async function listReadyInterviews(v: VoiceRef) {
+  return db.select().from(interviews).where(and(inVoice(interviews, v), eq(interviews.status, "ready")));
 }
 
 /** Every session of the current interview (pause/resume creates one row per session). */
-export async function listInterviews(userId: string) {
+export async function listInterviews(v: VoiceRef) {
   return db
     .select({ id: interviews.id, conversationId: interviews.conversationId, status: interviews.status, scenarioSegments: interviews.scenarioSegments, createdAt: interviews.createdAt })
     .from(interviews)
-    .where(eq(interviews.userId, userId))
+    .where(inVoice(interviews, v))
     .orderBy(asc(interviews.createdAt));
 }
 
-export async function getLatestInterview(userId: string) {
-  const [row] = await db.select().from(interviews).where(eq(interviews.userId, userId)).orderBy(desc(interviews.createdAt)).limit(1);
+export async function getLatestInterview(v: VoiceRef) {
+  const [row] = await db.select().from(interviews).where(inVoice(interviews, v)).orderBy(desc(interviews.createdAt)).limit(1);
   return row ?? null;
 }
 
 /** Called by the client right after the voice session connects. Ownership comes from the session, never the agent. */
-export async function registerInterview(userId: string, conversationId: string) {
-  const [row] = await db.insert(interviews).values({ userId, conversationId }).onConflictDoNothing().returning({ id: interviews.id });
+export async function registerInterview(v: VoiceRef, conversationId: string) {
+  const [row] = await db.insert(interviews).values({ userId: v.userId, voiceId: v.id, conversationId }).onConflictDoNothing().returning({ id: interviews.id });
   return row ?? null; // null: conversation already registered (possibly by someone else)
 }
 
@@ -146,38 +224,38 @@ export async function getUser(userId: string) {
 }
 
 // ---- Profiles (append-only) ----
-export async function getLatestProfile(userId: string) {
-  const [row] = await db.select().from(profiles).where(eq(profiles.userId, userId)).orderBy(desc(profiles.version)).limit(1);
+export async function getLatestProfile(v: VoiceRef) {
+  const [row] = await db.select().from(profiles).where(inVoice(profiles, v)).orderBy(desc(profiles.version)).limit(1);
   return row ?? null;
 }
 
 /** Latest version produced by the build pipeline (edits are skipped). */
-export async function getLatestBuild(userId: string) {
+export async function getLatestBuild(v: VoiceRef) {
   const [row] = await db
     .select()
     .from(profiles)
-    .where(and(eq(profiles.userId, userId), eq(profiles.source, "build")))
+    .where(and(inVoice(profiles, v), eq(profiles.source, "build")))
     .orderBy(desc(profiles.version))
     .limit(1);
   return row ?? null;
 }
 
-/** Inserts the next version. The (user_id, version) unique index rejects a concurrent duplicate. */
+/** Inserts the voice's next version. The (voice_id, version) unique index rejects a concurrent duplicate. */
 export async function insertProfileVersion(
-  userId: string,
-  v: { data: VoiceProfile; source: "build" | "edit"; promptVersion?: string | null; model?: string | null; inputs?: BuildInputs },
+  voice: VoiceRef,
+  v: { data: VoiceProfile; source: "build" | "edit" | "copy"; promptVersion?: string | null; model?: string | null; inputs?: BuildInputs },
 ) {
-  const [{ latest }] = await db.select({ latest: max(profiles.version) }).from(profiles).where(eq(profiles.userId, userId));
+  const [{ latest }] = await db.select({ latest: max(profiles.version) }).from(profiles).where(inVoice(profiles, voice));
   const [row] = await db
     .insert(profiles)
-    .values({ userId, version: (latest ?? 0) + 1, parentVersion: latest, data: v.data, source: v.source, promptVersion: v.promptVersion, model: v.model, inputs: v.inputs })
+    .values({ userId: voice.userId, voiceId: voice.id, version: (latest ?? 0) + 1, parentVersion: latest, data: v.data, source: v.source, promptVersion: v.promptVersion, model: v.model, inputs: v.inputs })
     .returning();
   return row;
 }
 
 // ---- Profile build jobs ----
-export async function createJob(userId: string) {
-  const [row] = await db.insert(profileJobs).values({ userId, status: "running" }).returning();
+export async function createJob(v: VoiceRef) {
+  const [row] = await db.insert(profileJobs).values({ userId: v.userId, voiceId: v.id, status: "running" }).returning();
   return row;
 }
 
@@ -186,12 +264,12 @@ export async function getJob(userId: string, id: string) {
   return row ?? null;
 }
 
-export async function getActiveJob(userId: string) {
+export async function getActiveJob(v: VoiceRef) {
   const [row] = await db
     .select()
     .from(profileJobs)
     // A job "running" for over 10 min is treated as dead so the user can start another.
-    .where(and(eq(profileJobs.userId, userId), eq(profileJobs.status, "running"), sql`${profileJobs.createdAt} > now() - interval '10 minutes'`))
+    .where(and(inVoice(profileJobs, v), eq(profileJobs.status, "running"), sql`${profileJobs.createdAt} > now() - interval '10 minutes'`))
     .orderBy(desc(profileJobs.createdAt))
     .limit(1);
   return row ?? null;

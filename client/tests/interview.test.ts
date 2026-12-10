@@ -45,23 +45,33 @@ describe("toTurns", () => {
 describe("answeredScenarios", () => {
   it("merges sessions, skips unanswered questions, keeps the canonical order", async () => {
     const { answeredScenarios } = await import("@/lib/interview");
+    const { getStarter } = await import("@/lib/starters");
     const session1 = [{ name: "hometown", atSec: 5, answered: true }, { name: "childhood_story", atSec: 60, answered: false }];
     const session2 = [{ name: "recommendation", atSec: 4, answered: true }];
-    expect(answeredScenarios([session2, session1, null])).toEqual(["hometown", "recommendation"]);
+    expect(answeredScenarios([session2, session1, null], getStarter("blank").questions)).toEqual(["hometown", "recommendation"]);
   });
 
   it("treats older segments without the flag as answered", async () => {
     const { answeredScenarios } = await import("@/lib/interview");
-    expect(answeredScenarios([[{ name: "disagreement", atSec: 1 }]])).toEqual(["disagreement"]);
+    const { getStarter } = await import("@/lib/starters");
+    expect(answeredScenarios([[{ name: "disagreement", atSec: 1 }]], getStarter("blank").questions)).toEqual(["disagreement"]);
+  });
+
+  it("ignores answers to another route's questions", async () => {
+    const { answeredScenarios } = await import("@/lib/interview");
+    const { getStarter } = await import("@/lib/starters");
+    expect(answeredScenarios([[{ name: "hometown", atSec: 1 }, { name: "work_status", atSec: 9 }]], getStarter("workplace").questions)).toEqual(["work_status"]);
   });
 });
 
 describe("sessionVariables", () => {
   it("lists only remaining questions with their ids, numbered from 1", async () => {
-    const { sessionVariables, SCENARIOS } = await import("@/lib/interview");
-    const v = sessionVariables(["hometown", "disagreement"]);
+    const { sessionVariables } = await import("@/lib/interview");
+    const { getStarter } = await import("@/lib/starters");
+    const blank = getStarter("blank");
+    const v = sessionVariables(["hometown", "disagreement"], blank);
     const lines = v.questions.split("\n");
-    expect(lines).toHaveLength(SCENARIOS.length - 2);
+    expect(lines).toHaveLength(blank.questions.length - 2);
     expect(lines[0]).toMatch(/^1\. \[childhood_story\] /);
     expect(v.questions).not.toContain("hometown");
     expect(v.opening).toMatch(/Welcome back/);
@@ -69,8 +79,10 @@ describe("sessionVariables", () => {
 
   it("opens fresh when nothing is answered", async () => {
     const { sessionVariables } = await import("@/lib/interview");
-    const v = sessionVariables([]);
+    const { getStarter } = await import("@/lib/starters");
+    const v = sessionVariables([], getStarter("workplace"));
     expect(v.questions.split("\n")).toHaveLength(5);
-    expect(v.opening).toMatch(/up to five/);
+    expect(v.questions).toMatch(/^1\. \[work_ask_help\] /);
+    expect(v.opening).toMatch(/up to 5 short questions about how you talk at work/);
   });
 });

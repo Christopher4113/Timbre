@@ -2,9 +2,9 @@ import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { countComparisons, countSamples, getActiveJob, getLatestInterview, getLatestProfile, listInterviews } from "@/lib/db/queries";
 import { MIN_SAMPLES } from "@/lib/samples";
-import { canBuild } from "@/lib/build-profile";
-import { answeredScenarios } from "@/lib/interview";
+import { answeredFor, canBuild } from "@/lib/build-profile";
 import { requireConsentedUser } from "@/lib/session";
+import { activeVoice } from "@/lib/voices";
 import { tray } from "@/lib/ui";
 
 type Step = { title: string; detail: string; state: "done" | "next" | "running" | "locked" | "soon"; href?: string };
@@ -20,9 +20,10 @@ const BADGE: Record<Step["state"], string> = {
 
 export default async function OnboardingPage() {
   const user = await requireConsentedUser();
-  const [samples, profile, job, interview, comparisons, sessions] = await Promise.all([countSamples(user.id), getLatestProfile(user.id), getActiveJob(user.id), getLatestInterview(user.id), countComparisons(user.id), listInterviews(user.id)]);
+  const voice = await activeVoice(user.id);
+  const [samples, profile, job, interview, comparisons, sessions] = await Promise.all([countSamples(voice), getLatestProfile(voice), getActiveJob(voice), getLatestInterview(voice), countComparisons(user.id), listInterviews(voice)]);
   const hasSamples = samples >= MIN_SAMPLES;
-  const buildable = canBuild(samples, answeredScenarios(sessions.map((s) => s.scenarioSegments)).length);
+  const buildable = canBuild(samples, answeredFor(voice, sessions).length);
 
   const steps: Step[] = [
     interview?.status === "ready"
@@ -45,7 +46,7 @@ export default async function OnboardingPage() {
 
   return (
     <div className="space-y-12">
-      <PageHeader tag="your voice profile" title="Five steps to your voice.">
+      <PageHeader tag={voice.name} title="Five steps to your voice.">
         {done} of {steps.length} done. You can stop and come back any time.
       </PageHeader>
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { finishJob, insertProfileVersion, setJobStage } from "@/lib/db/queries";
+import { finishJob, getVoice, insertProfileVersion, setJobStage } from "@/lib/db/queries";
 import { loadPipelineInput } from "@/lib/build-profile";
 import { PIPELINE_PROMPT_VERSION } from "@/lib/extract/pipeline";
 import { extractSpeech } from "@/lib/extract/speech";
@@ -11,7 +11,7 @@ import { modelFromEnv } from "@/lib/llm";
 import { VoiceProfile } from "@/lib/schema";
 import { inngest } from "./client";
 
-const BuildEvent = z.object({ userId: z.string(), jobId: z.uuid(), name: z.string() });
+const BuildEvent = z.object({ userId: z.string(), voiceId: z.uuid(), jobId: z.uuid(), name: z.string() });
 
 export const buildProfileFn = inngest.createFunction(
   {
@@ -26,13 +26,15 @@ export const buildProfileFn = inngest.createFunction(
     },
   },
   async ({ event, step }) => {
-    const { userId, jobId, name } = BuildEvent.parse(event.data);
+    const { userId, voiceId, jobId, name } = BuildEvent.parse(event.data);
+    const voice = await step.run("load-voice", () => getVoice(userId, voiceId));
+    if (!voice) return { skipped: "voice deleted" }; // its job row went with it
 
     // Each step is retried on its own and its result is checkpointed, so a failed
     // synthesis doesn't re-run the extractors.
     const loaded = await step.run("load-input", async () => {
       await setJobStage(userId, jobId, "loading");
-      const res = await loadPipelineInput(userId, name);
+      const res = await loadPipelineInput(voice, name);
       await setJobStage(userId, jobId, "analyzing");
       return res;
     });
@@ -48,7 +50,7 @@ export const buildProfileFn = inngest.createFunction(
 
     return step.run("save", async () => {
       await setJobStage(userId, jobId, "saving");
-      const row = await insertProfileVersion(userId, { data: profile, source: "build", promptVersion: PIPELINE_PROMPT_VERSION, model: modelFromEnv("extract").id, inputs: loaded.inputs });
+      const row = await insertProfileVersion(voice, { data: profile, source: "build", promptVersion: PIPELINE_PROMPT_VERSION, model: modelFromEnv("extract").id, inputs: loaded.inputs });
       await finishJob(userId, jobId, { profileId: row.id });
       return { profileId: row.id, version: row.version };
     });
