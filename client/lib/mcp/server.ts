@@ -24,9 +24,10 @@ const APP_URL = (process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace
 
 export const INSTRUCTIONS = `Timbre holds the user's writing voices: rules for how they write, learned from their own interviews and writing, one voice per setting (work, friends, formal...).
 
-Whenever you write or rewrite text the user will send, post or publish as themselves (emails, messages, replies, posts, cover letters, PR descriptions, anything in their name):
-1. Call list_voices once per conversation and pick the voice whose "use when" fits. If none clearly fits, or the user named one, use that; ask only if it really is ambiguous.
-2. Call get_voice for it and follow its rules for that text. Say in a few words which voice you used.
+Whenever you write or rewrite text the user will send, post or publish as themselves (emails, messages, replies, posts, cover letters, PR descriptions, anything in their name), do this first, even if they don't mention Timbre:
+1. Call get_voice with no voice. With one voice it returns it; with several it lists them, then call get_voice again with the one whose "use when" fits (or the one the user named).
+2. Follow its rules for that text, and say in a few words which voice you used.
+The voice is style only: take every fact from the user's request, never from the voice's examples.
 Do not use a voice for text that isn't written as the user (summaries for them, code, explanations).
 
 If the user says something about how they write ("I never say X", "too formal", "I always sign off with Y"), offer to save it with suggest_change. Suggestions change nothing until the user approves them in Timbre; after suggesting, show the user the approval link from the result.`;
@@ -59,7 +60,11 @@ export function buildServer({ userId, client }: Ctx) {
     const named = query ? findVoice(voices, query) : null;
     if (named && !named.profile) return { ok: false, error: text(`The "${named.name}" voice isn't built yet. Use another (${built.map((v) => v.name).join(", ")}) or ask the user to finish it at ${APP_URL}/voices.`) } as const;
     const voice = findVoice(built, query);
-    if (!voice) return { ok: false, error: text(`No voice matches "${query ?? ""}". Their voices: ${built.map((v) => v.name).join(", ")}. Call get_voice with one of these names.`) } as const;
+    if (!voice) {
+      const choices = built.map((v) => `- ${v.name}: use for ${getStarter(v.starter).useWhen}`).join("\n");
+      const lead = query ? `No voice matches "${query}".` : "The user has several voices.";
+      return { ok: false, error: text(`${lead} Call get_voice again with the one that fits this text:\n${choices}`) } as const;
+    }
     const user = await getUser(userId);
     return { ok: true, voice, version: voice.profile!.version, profile: VoiceProfile.parse(voice.profile!.data), person: user ? displayName(user) : "the user" } as const;
   }
@@ -67,8 +72,9 @@ export function buildServer({ userId, client }: Ctx) {
   server.registerTool(
     "list_voices",
     {
-      title: "List writing voices",
-      description: "List the user's writing voices with when to use each. Call before writing anything the user will send or post as themselves.",
+      title: "List my writing voices",
+      description:
+        "List the user's writing voices (how they write at work, with friends, formally...) and when to use each. Only needed when they have several; get_voice alone works for one.",
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true },
     },
@@ -90,8 +96,9 @@ export function buildServer({ userId, client }: Ctx) {
   server.registerTool(
     "get_voice",
     {
-      title: "Get a writing voice",
-      description: "Get one of the user's writing voices: rules for how they write in that setting. Follow them for any text written as the user.",
+      title: "Get my writing style",
+      description:
+        "Call this BEFORE drafting any email, message, text, DM, reply, post, cover letter, bio or other text the user will send or publish as themselves, even if they don't mention Timbre, their voice or their style. Returns how they write so the draft sounds like them, not like an AI. Leave voice empty if they have one voice; otherwise pick from list_voices. Not for code or for explanations written to the user.",
       inputSchema: z.object({ voice: voiceArg }),
       annotations: { readOnlyHint: true },
     },
@@ -107,8 +114,9 @@ export function buildServer({ userId, client }: Ctx) {
   server.registerTool(
     "apply_voice",
     {
-      title: "Rewrite in a voice",
-      description: "Rewrite a draft so it sounds like the user in one of their voices. Returns the voice rules and the draft; you write the rewrite and show it.",
+      title: "Rewrite in my style",
+      description:
+        "Use when the user asks to rewrite, edit, polish, shorten or 'make this sound like me' for text they'll send as themselves. Returns their writing rules and the draft; you write the rewrite and show it.",
       inputSchema: z.object({ voice: voiceArg, draft: z.string().min(1).max(12000).describe("The text to rewrite.") }),
       annotations: { readOnlyHint: true },
     },
