@@ -26,7 +26,7 @@ export const Rule = z.object({
   ]),
   context: Context,
   rule: z.string().min(5), // imperative: "Lead with the reason for reaching out."
-  source: z.enum(["speech", "writing", "both"]),
+  source: z.enum(["speech", "writing", "both", "chat"]), // chat: approved from a connected AI app
   evidence: z.array(z.string()).min(1), // short verbatim quotes from the user's own data
   confidence: z.enum(["low", "medium", "high"]),
   status: z.enum(["inferred", "approved", "edited"]),

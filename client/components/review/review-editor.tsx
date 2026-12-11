@@ -202,6 +202,7 @@ function IconButton({ label, onClick, pressed, tone = "", children }: { label: s
 
 export function SourceBadge({ source }: { source: Rule["source"] }) {
   if (source === "speech") return <span className="rounded-full bg-dusk-50 px-2.5 py-0.5 font-medium text-dusk-500">from your interview</span>;
+  if (source === "chat") return <span className="rounded-full bg-chip px-2.5 py-0.5 font-medium text-muted">from a chat</span>;
   if (source === "writing") return <span className="rounded-full bg-ember-50 px-2.5 py-0.5 font-medium text-ember-800">from your writing</span>;
   return <span className="rounded-full bg-[linear-gradient(90deg,var(--color-dusk-50)_50%,var(--color-ember-50)_50%)] px-2.5 py-0.5 font-medium text-ink">from both</span>;
 }

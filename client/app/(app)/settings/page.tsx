@@ -1,15 +1,16 @@
 import { PageHeader } from "@/components/page-header";
 import { ConfirmButton } from "@/components/settings/confirm-button";
-import { getDataCounts, listConsents } from "@/lib/db/queries";
+import Link from "next/link";
+import { getDataCounts, listConnectedApps, listConsents } from "@/lib/db/queries";
 import { requireConsentedUser } from "@/lib/session";
-import { card, tray } from "@/lib/ui";
-import { deleteAccountAction, deleteProfilesAction, deleteSamplesAction, deleteTranscriptsAction } from "./actions";
+import { btnSecondary, card, tray } from "@/lib/ui";
+import { deleteAccountAction, deleteProfilesAction, deleteSamplesAction, deleteTranscriptsAction, disconnectAppAction } from "./actions";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export default async function SettingsPage() {
   const user = await requireConsentedUser();
-  const [counts, consents] = await Promise.all([getDataCounts(user.id), listConsents(user.id)]);
+  const [counts, consents, apps] = await Promise.all([getDataCounts(user.id), listConsents(user.id), listConnectedApps(user.id)]);
 
   const rows = [
     {
@@ -52,6 +53,30 @@ export default async function SettingsPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="apps-h" className="space-y-3">
+        <h2 id="apps-h" className="text-lg font-semibold text-ink">Connected AI apps</h2>
+        {apps.length === 0 ? (
+          <p className="text-sm text-muted">
+            None. <Link href="/connect" className="font-medium text-ink underline underline-offset-4">Connect Claude or Codex</Link> to use your voices there.
+          </p>
+        ) : (
+          <ul className={`${card} divide-y divide-line text-sm`}>
+            {apps.map((a) => (
+              <li key={a.clientId} className="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
+                <div>
+                  <p className="font-medium text-ink">{a.name ?? "Unnamed app"}</p>
+                  {a.connectedAt && <p className="font-mono text-[13px] text-muted">Connected {a.connectedAt.toLocaleDateString("en-US", { dateStyle: "medium" })}</p>}
+                </div>
+                <form action={disconnectAppAction}>
+                  <input type="hidden" name="clientId" value={a.clientId} />
+                  <button type="submit" className={btnSecondary}>Disconnect</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section aria-labelledby="consent-h" className="space-y-3">

@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { getLatestConsent, hitRateLimit } from "@/lib/db/queries";
 import type { LimitBucket } from "@/lib/rate-limit";
 
-export const CONSENT_VERSION = "2026-11-25";
+export const CONSENT_VERSION = "2026-12-10"; // added: connected AI apps (MCP)
 
 export async function getUser() {
   const session = await auth.api.getSession({ headers: await headers() });

@@ -2,8 +2,9 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, getTableColumns, max, sql } from "drizzle-orm";
 import { db } from "./client";
-import { aiUsage, comparisons, consents, exportEvents, interviews, profileJobs, profiles, samples, users, voices } from "./schema";
+import { aiUsage, comparisons, consents, exportEvents, interviews, oauthAccessTokens, oauthClients, oauthConsents, oauthRefreshTokens, profileJobs, profiles, ruleSuggestions, samples, users, voices } from "./schema";
 import type { BuildInputs } from "@/lib/changes";
+import type { SuggestionInput } from "@/lib/suggestions";
 import type { VoiceProfile } from "@/lib/schema";
 import type { JobStage } from "@/lib/samples";
 import { LIMITS, type LimitBucket } from "@/lib/rate-limit";
@@ -243,7 +244,7 @@ export async function getLatestBuild(v: VoiceRef) {
 /** Inserts the voice's next version. The (voice_id, version) unique index rejects a concurrent duplicate. */
 export async function insertProfileVersion(
   voice: VoiceRef,
-  v: { data: VoiceProfile; source: "build" | "edit" | "copy"; promptVersion?: string | null; model?: string | null; inputs?: BuildInputs },
+  v: { data: VoiceProfile; source: "build" | "edit" | "copy" | "suggestion"; promptVersion?: string | null; model?: string | null; inputs?: BuildInputs },
 ) {
   const [{ latest }] = await db.select({ latest: max(profiles.version) }).from(profiles).where(inVoice(profiles, voice));
   const [row] = await db
@@ -318,6 +319,108 @@ export type ExportKind = (typeof exportEvents.$inferInsert)["kind"];
 
 export async function logExport(userId: string, kind: ExportKind, profileVersion?: number) {
   await db.insert(exportEvents).values({ userId, kind, profileVersion });
+}
+
+// ---- Suggestions from connected AI apps ----
+export type Suggestion = typeof ruleSuggestions.$inferSelect;
+
+export async function countPendingSuggestions(userId: string) {
+  const [row] = await db.select({ n: count() }).from(ruleSuggestions).where(and(eq(ruleSuggestions.userId, userId), eq(ruleSuggestions.status, "pending")));
+  return row.n;
+}
+
+export async function createSuggestion(voice: VoiceRef, s: SuggestionInput, meta: { client: string | null; baseVersion: number | null }) {
+  const [row] = await db
+    .insert(ruleSuggestions)
+    .values({
+      userId: voice.userId,
+      voiceId: voice.id,
+      kind: s.kind,
+      ruleId: "ruleId" in s ? s.ruleId : null,
+      rule: "rule" in s ? s.rule : null,
+      category: "category" in s ? s.category : null,
+      context: "context" in s ? s.context : null,
+      evidence: s.evidence,
+      reason: s.reason ?? null,
+      client: meta.client,
+      baseVersion: meta.baseVersion,
+    })
+    .returning();
+  return row;
+}
+
+/** The same change already waiting (an app retrying, or the user saying it twice). */
+export async function findPendingDuplicate(voice: VoiceRef, s: SuggestionInput) {
+  const [row] = await db
+    .select({ id: ruleSuggestions.id })
+    .from(ruleSuggestions)
+    .where(
+      and(
+        eq(ruleSuggestions.voiceId, voice.id),
+        eq(ruleSuggestions.userId, voice.userId),
+        eq(ruleSuggestions.status, "pending"),
+        eq(ruleSuggestions.kind, s.kind),
+        "ruleId" in s ? eq(ruleSuggestions.ruleId, s.ruleId) : sql`${ruleSuggestions.ruleId} is null`,
+        "rule" in s ? sql`lower(${ruleSuggestions.rule}) = lower(${s.rule})` : sql`${ruleSuggestions.rule} is null`,
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
+
+/** Pending suggestions with their voice's name, oldest first. */
+export async function listPendingSuggestions(userId: string) {
+  return db
+    .select({ ...getTableColumns(ruleSuggestions), voiceName: voices.name })
+    .from(ruleSuggestions)
+    .innerJoin(voices, eq(voices.id, ruleSuggestions.voiceId))
+    .where(and(eq(ruleSuggestions.userId, userId), eq(ruleSuggestions.status, "pending")))
+    .orderBy(asc(ruleSuggestions.createdAt));
+}
+
+export async function getSuggestion(userId: string, id: string) {
+  const [row] = await db.select().from(ruleSuggestions).where(and(eq(ruleSuggestions.id, id), eq(ruleSuggestions.userId, userId)));
+  return row ?? null;
+}
+
+/** Closes a pending suggestion. Returns null if it was already decided (double click, second tab). */
+export async function decideSuggestion(userId: string, id: string, status: "approved" | "dismissed") {
+  const [row] = await db
+    .update(ruleSuggestions)
+    .set({ status, decidedAt: new Date() })
+    .where(and(eq(ruleSuggestions.id, id), eq(ruleSuggestions.userId, userId), eq(ruleSuggestions.status, "pending")))
+    .returning();
+  return row ?? null;
+}
+
+// ---- Connected AI apps (OAuth clients the user consented to) ----
+export async function getOAuthClientName(clientId: string) {
+  const [row] = await db.select({ name: oauthClients.name }).from(oauthClients).where(eq(oauthClients.clientId, clientId));
+  return row?.name ?? null;
+}
+
+/** Disconnecting deletes the consent, so a still-valid access token stops working at once. */
+export async function hasOAuthConsent(userId: string, clientId: string) {
+  const [row] = await db.select({ id: oauthConsents.id }).from(oauthConsents).where(and(eq(oauthConsents.userId, userId), eq(oauthConsents.clientId, clientId))).limit(1);
+  return !!row;
+}
+
+export async function listConnectedApps(userId: string) {
+  return db
+    .select({ clientId: oauthConsents.clientId, name: oauthClients.name, connectedAt: oauthConsents.createdAt })
+    .from(oauthConsents)
+    .innerJoin(oauthClients, eq(oauthClients.clientId, oauthConsents.clientId))
+    .where(eq(oauthConsents.userId, userId))
+    .orderBy(desc(oauthConsents.createdAt));
+}
+
+export async function disconnectApp(userId: string, clientId: string) {
+  const mine = <T extends typeof oauthConsents | typeof oauthAccessTokens | typeof oauthRefreshTokens>(t: T) => and(eq(t.userId, userId), eq(t.clientId, clientId));
+  await db.batch([
+    db.delete(oauthAccessTokens).where(mine(oauthAccessTokens)),
+    db.delete(oauthRefreshTokens).where(mine(oauthRefreshTokens)),
+    db.delete(oauthConsents).where(mine(oauthConsents)),
+  ]);
 }
 
 // ---- Admin metrics ----

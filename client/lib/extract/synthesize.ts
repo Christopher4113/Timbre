@@ -9,7 +9,7 @@ import type { WritingOutput } from "./writing";
 
 const Merged = z.object({
   summary: z.string(),
-  rules: z.array(Candidate.extend({ source: Rule.shape.source })),
+  rules: z.array(Candidate.extend({ source: z.enum(["speech", "writing", "both"]) })), // never "chat": that comes only from approved suggestions
 });
 type Merged = z.infer<typeof Merged>;
 
