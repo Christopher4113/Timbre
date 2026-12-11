@@ -11,6 +11,7 @@ const LINKS = [
   ["/review", "Review"],
   ["/playground", "Playground"],
   ["/export", "Export"],
+  ["/connect", "Connect"],
   ["/settings", "Settings"],
 ] as const;
 

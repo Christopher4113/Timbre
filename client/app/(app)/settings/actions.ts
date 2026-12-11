@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { deleteAccount, deleteInterviews, deleteProfiles, deleteSamples } from "@/lib/db/queries";
+import { z } from "zod";
+import { deleteAccount, deleteInterviews, deleteProfiles, deleteSamples, disconnectApp } from "@/lib/db/queries";
 import { deleteConversations } from "@/lib/elevenlabs";
 import { deleteUserTraces } from "@/lib/langfuse";
 import { requireUser } from "@/lib/session";
@@ -30,6 +31,14 @@ export async function deleteProfilesAction() {
   await deleteProfiles(user.id);
   await deleteUserTraces(user.id);
   revalidatePath("/", "layout");
+}
+
+/** Removes an AI app's access: its consent and tokens. The MCP route checks the consent, so it stops at once. */
+export async function disconnectAppAction(form: FormData) {
+  const user = await requireUser();
+  const clientId = z.string().min(1).max(512).safeParse(form.get("clientId"));
+  if (clientId.success) await disconnectApp(user.id, clientId.data);
+  revalidatePath("/settings");
 }
 
 export async function deleteAccountAction() {

@@ -260,11 +260,13 @@ flowchart LR
 - [x] Export: one SKILL.md per voice, name and description from the voice and its starter
 
 **Phase 2: MCP**
-- [ ] OAuth via Better Auth
-- [ ] `/api/mcp` with `list_voices`, `get_voice`
-- [ ] Test in Claude Code, Claude.ai, ChatGPT, Codex
-- [ ] Write tools (`add_rule`, `edit_rule`, `remove_rule`, `add_sample`)
-- [ ] Claude Code plugin bundling the server + skills
+- [x] OAuth via Better Auth (`@better-auth/mcp`, CIMD + DCR fallback), consent screen at `/oauth/consent`
+- [x] `/api/mcp`: `list_voices`, `get_voice`, `apply_voice`, prompts `write_as_me` / `rewrite_in_my_voice`, server instructions so apps use voices on their own
+- [x] `suggest_change` with approval: `/suggestions`, header badge, one-click link from the chat
+- [x] `/connect` page; disconnect in Settings
+- [ ] Test against real Claude.ai, Claude Code and Codex (needs a deploy, or Claude Code against localhost)
+- [ ] ChatGPT (its MCP support now covers OAuth with CIMD and DCR)
+- [ ] `add_sample` tool; Claude Code plugin bundling the server + skills
 
 **Phase 3: extension**
 - [ ] Chrome MV3 extension, login with Timbre account

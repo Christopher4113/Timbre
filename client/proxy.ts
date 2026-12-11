@@ -3,7 +3,8 @@ import { getSessionCookie } from "better-auth/cookies";
 
 // Optimistic gate: bounces requests with no session cookie before they render.
 // Real checks (session in DB, consent, rate limits) happen in lib/session.ts.
-const PUBLIC_API = ["/api/auth", "/api/webhooks", "/api/inngest"];
+// /api/mcp checks its own bearer tokens; /.well-known is public OAuth discovery.
+const PUBLIC_API = ["/api/auth", "/api/webhooks", "/api/inngest", "/api/mcp", "/.well-known"];
 const PUBLIC_PAGES = ["/login", "/signup", "/forgot-password", "/reset-password", "/sample"];
 
 export function proxy(req: NextRequest) {

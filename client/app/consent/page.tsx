@@ -10,6 +10,7 @@ const SCOPES = {
   recording: "Timbre records a voice interview of about 10 minutes. Audio is used only for live transcription and is never stored.",
   transcription: "Your answers are transcribed and the transcript is saved to your account.",
   modelProviders: "Your transcript and writing samples are sent to an AI model provider (Anthropic or OpenAI) to build your profile and to write playground drafts.",
+  connectedApps: "If you connect an AI app such as Claude or Codex, that app can read your voices' rules and the quotes they came from, and suggest changes. Suggestions change nothing until you approve them in Timbre. You can disconnect an app at any time from settings.",
   retention: "Transcripts, samples and profiles stay until you delete them. You can delete each one, or your whole account, from settings.",
 } as const;
 
@@ -17,6 +18,7 @@ const TITLES: Record<keyof typeof SCOPES, string> = {
   recording: "Recording",
   transcription: "Transcription",
   modelProviders: "Model providers",
+  connectedApps: "Connected AI apps",
   retention: "Retention",
 };
 

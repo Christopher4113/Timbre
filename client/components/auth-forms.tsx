@@ -20,7 +20,11 @@ function useAuthForm() {
   const [state, setState] = useState<State>({ kind: "idle" });
   // Full load that replaces this history entry: Back can't restore the auth form
   // from the client router cache, and the server sees the new session cookie.
-  const enterApp = () => window.location.replace(AFTER_AUTH);
+  // Mid-way through connecting an AI app (the URL carries its signed request), the auth client
+  // continues to /oauth/consent on its own; going to the app here would drop the request.
+  const enterApp = () => {
+    if (!new URLSearchParams(window.location.search).has("sig")) window.location.replace(AFTER_AUTH);
+  };
   async function run(call: () => Promise<{ error: AuthError }>, fallback: string, onOk: () => void) {
     setState({ kind: "busy" });
     const { error } = await call();

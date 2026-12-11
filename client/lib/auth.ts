@@ -1,7 +1,11 @@
 import "server-only";
+import { cimd } from "@better-auth/cimd";
+import { fetchClientMetadataResource } from "@better-auth/cimd/node";
+import { mcp } from "@better-auth/mcp";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { jwt } from "better-auth/plugins";
 import { Resend } from "resend";
 import { db } from "@/lib/db/client";
 import * as schema from "@/lib/db/schema";
@@ -20,7 +24,12 @@ async function sendEmail({ to, subject, text }: { to: string; subject: string; t
 const social = (id: string, secret: string) =>
   process.env[id] && process.env[secret] ? { clientId: process.env[id]!, clientSecret: process.env[secret]! } : undefined;
 
+/** The MCP server's URL. Access tokens are bound to it (their audience). */
+export const MCP_RESOURCE = `${(process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "")}/api/mcp`;
+
 export const auth = betterAuth({
+  // The JWT plugin's /token would hand browser sessions JWTs signed with the access-token key.
+  disabledPaths: ["/token"],
   database: drizzleAdapter(db, { provider: "pg", usePlural: true, schema }),
   session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
   emailAndPassword: {
@@ -67,7 +76,26 @@ export const auth = betterAuth({
       "/send-verification-email": { window: 60 * 10, max: 3 },
     },
   },
-  plugins: [nextCookies()], // must be last
+  plugins: [
+    // Signing keys for MCP access tokens (and the /jwks the MCP route verifies against).
+    jwt({ disableSettingJwtHeader: true }),
+    // Timbre as the OAuth server for AI apps (Claude, Codex...) connecting to /api/mcp.
+    mcp({
+      loginPage: "/login",
+      consentPage: "/oauth/consent", // /consent is the data-use consent
+      resource: MCP_RESOURCE,
+      scopes: ["openid", "profile", "offline_access"],
+      // Newer clients identify with a metadata URL (CIMD). Claude and Codex releases from 2025-26 still
+      // register dynamically, so DCR stays on; anyone can register a client, so the consent screen
+      // shows where the response goes and never trusts the client's own name.
+      allowDynamicClientRegistration: true,
+      allowUnauthenticatedClientRegistration: true,
+      clientRegistrationDefaultApplicationType: "infer",
+      clientRegistrationDefaultScopes: ["openid", "profile", "offline_access"],
+    }),
+    cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28" }),
+    nextCookies(), // must be last
+  ],
 });
 
 /** Which social sign-in buttons to show: only providers with both keys set. */
