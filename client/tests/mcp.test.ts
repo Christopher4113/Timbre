@@ -31,3 +31,12 @@ describe("renderForAgent", () => {
     expect(out).not.toContain("---");
   });
 });
+
+describe("renderForAgent examples", () => {
+  it("marks examples as style only, so their facts aren't reused", () => {
+    const out = renderForAgent(handProfile, "Sam", { name: "My voice", starter: "blank" });
+    expect(out).toContain("## Examples of their writing (style only)");
+    expect(out).toMatch(/Never reuse what these say/);
+    expect(out).toMatch(/Take every fact from the request/);
+  });
+});
