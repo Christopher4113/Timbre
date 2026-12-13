@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { BuildInputs } from "@/lib/changes";
 import type { VoiceProfile } from "@/lib/schema";
 
@@ -344,6 +344,9 @@ export const comparisons = pgTable("comparisons", {
   editDistance: integer("edit_distance"),
   model: text("model").notNull(),
   promptVersion: text("prompt_version"),
+  // Style-match scores (0-1) from services/ml, filled in after the drafts are shown. Null if the scorer is off or failed.
+  baselineScore: real("baseline_score"),
+  profileScore: real("profile_score"),
   createdAt: createdAt(),
 });
 

@@ -301,7 +301,7 @@ export async function getComparison(userId: string, id: string) {
 export async function updateComparison(
   userId: string,
   id: string,
-  patch: Partial<Pick<typeof comparisons.$inferInsert, "picked" | "sendAsIs" | "editedText" | "editDistance">>,
+  patch: Partial<Pick<typeof comparisons.$inferInsert, "picked" | "sendAsIs" | "editedText" | "editDistance" | "baselineScore" | "profileScore">>,
 ) {
   await db.update(comparisons).set(patch).where(and(eq(comparisons.id, id), eq(comparisons.userId, userId)));
 }
