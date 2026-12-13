@@ -72,3 +72,12 @@ describe("computeMetrics", () => {
     expect(testers.find((t) => t.id === "b")!.completed).toBe(false); // viewed export but never took a file, 1 task
   });
 });
+
+describe("stripThoughts", () => {
+  it("drops inline reasoning blocks, and an unfinished one entirely", async () => {
+    const { stripThoughts } = await import("@/lib/generate/shared");
+    expect(stripThoughts("<thought>count words...\n1 2 3</thought>Hello Jordan, how are you?")).toBe("Hello Jordan, how are you?");
+    expect(stripThoughts("Plain answer.")).toBe("Plain answer.");
+    expect(stripThoughts("<thought>ran out of tokens mid-thought")).toBe("");
+  });
+});

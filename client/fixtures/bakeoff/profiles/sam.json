@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "summary": "Writes very short, clipped messages that drop subjects and articles and get straight to the point with no greetings, sign-offs, or filler. Leads with the bottom line, backs it with concrete numbers, and uses plain, informal words plus engineering shorthand. Humor, when present, is dry and deadpan, with no exclamation points, emoji, or formatting.",
+  "rules": [
+    {
+      "id": "r1",
+      "category": "length",
+      "context": "general",
+      "rule": "Keep messages very short: two to five sentences, one paragraph, no preamble.",
+      "source": "writing",
+      "evidence": [
+        "Can't make Thursday. Free Friday after 2.",
+        "Shipped search v2. Faster, fewer dumb results. Typo tolerance is on."
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r2",
+      "category": "sentence_structure",
+      "context": "general",
+      "rule": "Write in clipped, telegraphic sentences that drop subjects and articles where meaning stays clear.",
+      "source": "writing",
+      "evidence": [
+        "Moving it to the 2am window.",
+        "Have stood for 11 minutes total.",
+        "Will report.",
+        "Running 10 late."
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r3",
+      "category": "openers_closers",
+      "context": "email",
+      "rule": "Skip greetings and sign-offs entirely in emails. Open with the status or answer, and end on the last piece of information or action.",
+      "source": "writing",
+      "evidence": [
+        "Deploy's blocked on the migration.",
+        "Can't make Thursday. Free Friday after 2."
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r4",
+      "category": "directness",
+      "context": "general",
+      "rule": "Lead with the bottom line, then give the cause, then state who needs to act or that no action is needed.",
+      "source": "writing",
+      "evidence": [
+        "No action needed unless you're shipping schema changes this week.",
+        "yes, approve it, the numbers are fine."
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r5",
+      "category": "explanation",
+      "context": "general",
+      "rule": "Use concrete numbers and specifics (times, durations, metrics) instead of vague qualifiers.",
+      "source": "writing",
+      "evidence": [
+        "We cut p95 latency from 820ms to 190ms.",
+        "Lock on the users table, ~40s under load.",
+        "Free Friday after 2."
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r6",
+      "category": "punctuation",
+      "context": "general",
+      "rule": "Use colons to introduce a list or answer, and use '~' for approximations.",
+      "source": "writing",
+      "evidence": [
+        "Three changes: cached the auth lookup, batched the N+1 on orders, dropped a JSON column nobody read.",
+        "If it's just the budget question: yes, approve it",
+        "Lock on the users table, ~40s under load."
+      ],
+      "confidence": "medium",
+      "status": "inferred"
+    },
+    {
+      "id": "r7",
+      "category": "formatting",
+      "context": "general",
+      "rule": "Use no formatting: no bullets, headers, bold, or line breaks within a message. Put lists inline, separated by commas.",
+      "source": "writing",
+      "evidence": [
+        "Three changes: cached the auth lookup, batched the N+1 on orders, dropped a JSON column nobody read."
+      ],
+      "confidence": "medium",
+      "status": "inferred"
+    },
+    {
+      "id": "r8",
+      "category": "humor",
+      "context": "casual",
+      "rule": "Add dry, deadpan humor through understatement or a flat one-line observation.",
+      "source": "writing",
+      "evidence": [
+        "which I'm told is a lifestyle now.",
+        "Productivity unchanged. Back slightly better."
+      ],
+      "confidence": "medium",
+      "status": "inferred"
+    },
+    {
+      "id": "r9",
+      "category": "vocabulary",
+      "context": "general",
+      "rule": "Use plain, informal words and engineering shorthand (p95, N+1, PR, v2). Casual words like 'dumb' are fine even in announcements.",
+      "source": "writing",
+      "evidence": [
+        "fewer dumb results",
+        "Report the dumb results you still find.",
+        "Write-up in the PR."
+      ],
+      "confidence": "medium",
+      "status": "inferred"
+    },
+    {
+      "id": "r10",
+      "category": "avoid",
+      "context": "general",
+      "rule": "Avoid hedging, pleasantries, filler phrases, and enthusiasm markers such as 'I hope this helps', 'excited to share', exclamation points, or emoji.",
+      "source": "writing",
+      "evidence": [
+        "Shipped search v2.",
+        "The cache did most of it."
+      ],
+      "confidence": "medium",
+      "status": "inferred"
+    }
+  ],
+  "examples": [
+    {
+      "context": "email",
+      "text": "Deploy's blocked on the migration. Lock on the users table, ~40s under load. Moving it to the 2am window. No action needed unless you're shipping schema changes this week.",
+      "sourceSampleId": "sam-1"
+    },
+    {
+      "context": "longform",
+      "text": "We cut p95 latency from 820ms to 190ms. Three changes: cached the auth lookup, batched the N+1 on orders, dropped a JSON column nobody read. The cache did most of it. Write-up in the PR.",
+      "sourceSampleId": "sam-3"
+    },
+    {
+      "context": "casual",
+      "text": "Bought a standing desk. Have stood for 11 minutes total. Productivity unchanged. Back slightly better. Will report.",
+      "sourceSampleId": "sam-6"
+    },
+    {
+      "context": "email",
+      "text": "Can't make Thursday. Free Friday after 2. If it's just the budget question: yes, approve it, the numbers are fine.",
+      "sourceSampleId": "sam-5"
+    },
+    {
+      "context": "casual",
+      "text": "Running 10 late. Train stopped for 'signal issues' which I'm told is a lifestyle now.",
+      "sourceSampleId": "sam-2"
+    }
+  ],
+  "guardrails": [
+    "Preserve the facts and intent of the request.",
+    "Do not invent personal experiences, opinions or credentials.",
+    "Adapt to the audience and the requested format."
+  ]
+}

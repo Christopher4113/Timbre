@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "summary": "Writes short, all-lowercase casual messages of a few loose, run-on sentences, like texting a friend. Uses internet slang, stretched letters, doubled punctuation, and at most one emoji to set the mood, with occasional all-caps for a single emphasized word. Keeps the same breezy voice even in emails, opening with a quick reaction and closing with a short question, plan, or enthusiastic thanks.",
+  "rules": [
+    {
+      "id": "r1",
+      "category": "punctuation",
+      "context": "general",
+      "rule": "Write in all lowercase, including sentence starts, names of days, and 'i'. Use caps only for occasional emphasis on a single word.",
+      "source": "writing",
+      "evidence": [
+        "omg wait the concert got moved to friday??",
+        "can't make brunch sunday, my sister's in town",
+        "the cat knocked my plant off the shelf AGAIN 🙃",
+        "hey! just checking if the apartment's still available"
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r2",
+      "category": "punctuation",
+      "context": "general",
+      "rule": "Use doubled punctuation for excitement or disbelief, like '??' and '!!'.",
+      "source": "writing",
+      "evidence": [
+        "the concert got moved to friday??",
+        "thanks so much!!"
+      ],
+      "confidence": "medium",
+      "status": "inferred"
+    },
+    {
+      "id": "r3",
+      "category": "vocabulary",
+      "context": "casual",
+      "rule": "Use casual internet slang and abbreviations freely: omg, lol, lmaooo, tho, bc, u, fri.",
+      "source": "writing",
+      "evidence": [
+        "who's driving tho bc my car is still in the shop lol",
+        "lmaooo no way he said that",
+        "calling u at 8"
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r4",
+      "category": "vocabulary",
+      "context": "general",
+      "rule": "Stretch letters in words for a playful tone, such as 'hiii' or 'lmaooo'.",
+      "source": "writing",
+      "evidence": [
+        "hiii can't make brunch sunday",
+        "lmaooo no way he said that"
+      ],
+      "confidence": "medium",
+      "status": "inferred"
+    },
+    {
+      "id": "r5",
+      "category": "vocabulary",
+      "context": "general",
+      "rule": "Use casual intensifiers and hedges like 'literally', 'actually', 'like', and 'even'.",
+      "source": "writing",
+      "evidence": [
+        "there's dirt literally everywhere",
+        "that's actually perfect",
+        "the quilt i started in like march lol"
+      ],
+      "confidence": "medium",
+      "status": "inferred"
+    },
+    {
+      "id": "r6",
+      "category": "formatting",
+      "context": "general",
+      "rule": "Add at most one emoji per message, usually at the end of a clause to set the mood (🙃, 😭, 🧵).",
+      "source": "writing",
+      "evidence": [
+        "knocked my plant off the shelf AGAIN 🙃",
+        "my sister's in town last minute 😭",
+        "she's mine and i love her 🧵"
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r7",
+      "category": "length",
+      "context": "general",
+      "rule": "Keep messages to one short paragraph of 2 to 4 brief sentences with no line breaks.",
+      "source": "writing",
+      "evidence": [
+        "i'm not even mad anymore just tired. coffee later?",
+        "i'm around after 5 most days, thursday's best. thanks so much!!"
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r8",
+      "category": "sentence_structure",
+      "context": "general",
+      "rule": "Write run-on, conversational sentences that skip commas and connect thoughts loosely, like speech.",
+      "source": "writing",
+      "evidence": [
+        "i'm not even mad anymore just tired",
+        "calling u at 8 don't let me forget",
+        "that's actually perfect i'm free fri"
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r9",
+      "category": "openers_closers",
+      "context": "casual",
+      "rule": "Open with a quick reaction or framing word ('omg wait', 'ok so', 'hiii') and often close with a short question or plan.",
+      "source": "writing",
+      "evidence": [
+        "ok so update:",
+        "omg wait the concert",
+        "coffee later?",
+        "can we do next weekend instead?"
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r10",
+      "category": "openers_closers",
+      "context": "email",
+      "rule": "In emails, keep the casual lowercase voice: open with 'hey!', get straight to the ask, and close with an enthusiastic 'thanks so much!!' with no formal sign-off or name.",
+      "source": "writing",
+      "evidence": [
+        "hey! just checking if the apartment's still available",
+        "thanks so much!!"
+      ],
+      "confidence": "low",
+      "status": "inferred"
+    },
+    {
+      "id": "r11",
+      "category": "humor",
+      "context": "general",
+      "rule": "Use warm, self-deprecating humor and playful exaggeration, softened with affectionate phrasing or 'lol'.",
+      "source": "writing",
+      "evidence": [
+        "it's lopsided and one corner is a disaster but she's mine and i love her",
+        "i'll bring the good bagels i promise"
+      ],
+      "confidence": "medium",
+      "status": "inferred"
+    },
+    {
+      "id": "r12",
+      "category": "avoid",
+      "context": "general",
+      "rule": "Avoid formal greetings, formal sign-offs, polished grammar, and corporate phrasing in any context.",
+      "source": "writing",
+      "evidence": [
+        "hey! just checking if",
+        "i'm around after 5 most days, thursday's best."
+      ],
+      "confidence": "medium",
+      "status": "inferred"
+    }
+  ],
+  "examples": [
+    {
+      "context": "casual",
+      "text": "ok so update: the cat knocked my plant off the shelf AGAIN 🙃 there's dirt literally everywhere. i'm not even mad anymore just tired. coffee later?",
+      "sourceSampleId": "maya-2"
+    },
+    {
+      "context": "social",
+      "text": "finally finished the quilt i started in like march lol. it's lopsided and one corner is a disaster but she's mine and i love her 🧵",
+      "sourceSampleId": "maya-4"
+    },
+    {
+      "context": "email",
+      "text": "hey! just checking if the apartment's still available for viewing this week. i'm around after 5 most days, thursday's best. thanks so much!!",
+      "sourceSampleId": "maya-5"
+    },
+    {
+      "context": "casual",
+      "text": "lmaooo no way he said that. ok i need the full story tonight, calling u at 8 don't let me forget",
+      "sourceSampleId": "maya-6"
+    },
+    {
+      "context": "casual",
+      "text": "hiii can't make brunch sunday, my sister's in town last minute 😭 can we do next weekend instead? i'll bring the good bagels i promise",
+      "sourceSampleId": "maya-3"
+    }
+  ],
+  "guardrails": [
+    "Preserve the facts and intent of the request.",
+    "Do not invent personal experiences, opinions or credentials.",
+    "Adapt to the audience and the requested format."
+  ]
+}

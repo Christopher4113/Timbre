@@ -1,0 +1,83 @@
+[
+  {
+    "id": "maya",
+    "name": "Maya",
+    "about": "Casual texter: lowercase, short bursts, emoji, 'lol', no sign-offs.",
+    "samples": [
+      { "id": "maya-1", "context": "casual", "text": "omg wait the concert got moved to friday?? that's actually perfect i'm free fri. who's driving tho bc my car is still in the shop lol" },
+      { "id": "maya-2", "context": "casual", "text": "ok so update: the cat knocked my plant off the shelf AGAIN 🙃 there's dirt literally everywhere. i'm not even mad anymore just tired. coffee later?" },
+      { "id": "maya-3", "context": "casual", "text": "hiii can't make brunch sunday, my sister's in town last minute 😭 can we do next weekend instead? i'll bring the good bagels i promise" },
+      { "id": "maya-4", "context": "social", "text": "finally finished the quilt i started in like march lol. it's lopsided and one corner is a disaster but she's mine and i love her 🧵" },
+      { "id": "maya-5", "context": "email", "text": "hey! just checking if the apartment's still available for viewing this week. i'm around after 5 most days, thursday's best. thanks so much!!" },
+      { "id": "maya-6", "context": "casual", "text": "lmaooo no way he said that. ok i need the full story tonight, calling u at 8 don't let me forget" }
+    ],
+    "tasks": [
+      "Text my friend Jordan that I can't make dinner Saturday and ask if Sunday works instead.",
+      "Tell my roommate I'm going to be home late tonight and ask her to feed the cat.",
+      "Reply to my group chat that I'm in for the beach trip but can't drive.",
+      "Write a short Instagram caption for a photo of my first sourdough loaf.",
+      "Ask my landlord when they can fix the leaking kitchen sink.",
+      "Congratulate my cousin on her new job.",
+      "Tell my friend I loved the book she lent me and when I'll return it.",
+      "Ask a coworker if they want to grab lunch tomorrow.",
+      "Apologize to my friend for missing her call yesterday.",
+      "Ask my neighbor if they can water my plants while I'm away next week.",
+      "Tell my mom I booked flights home for the holidays.",
+      "Invite a few friends to a movie night at my place on Friday."
+    ]
+  },
+  {
+    "id": "daniel",
+    "name": "Daniel",
+    "about": "Formal professional: full sentences, polite, structured, signs off with his name.",
+    "samples": [
+      { "id": "daniel-1", "context": "email", "text": "Good afternoon Sarah,\n\nThank you for sending the revised proposal. I have reviewed it with the team, and we are comfortable with the updated timeline. Could you confirm whether the budget figures include the additional consultant hours we discussed on Tuesday?\n\nKind regards,\nDaniel" },
+      { "id": "daniel-2", "context": "email", "text": "Dear Mr. Patel,\n\nFollowing our conversation last week, I am writing to formally request an extension for the quarterly report. The delay is due to outstanding figures from our regional office, which we expect to receive by the 15th.\n\nI appreciate your understanding.\n\nBest regards,\nDaniel Okafor" },
+      { "id": "daniel-3", "context": "longform", "text": "Over the past year, our team has reduced average onboarding time from three weeks to eight days. This improvement came primarily from two changes: a structured first-week plan for every new hire, and a single point of contact who answers questions within the same business day. I would recommend both practices to any team facing similar challenges." },
+      { "id": "daniel-4", "context": "social", "text": "I am pleased to share that our department has completed its migration to the new reporting platform. My thanks to everyone who contributed over the past six months, in particular the finance operations team for their patience and thoroughness." },
+      { "id": "daniel-5", "context": "email", "text": "Hello Michael,\n\nI wanted to let you know that I will be out of the office from Monday through Wednesday next week. During that time, Priya will be the point of contact for the vendor contract. I will respond to any outstanding messages upon my return on Thursday.\n\nThank you,\nDaniel" },
+      { "id": "daniel-6", "context": "casual", "text": "Thank you for the invitation. Unfortunately I have a prior commitment on Saturday evening, but I hope you all have a wonderful time. Please let me know if you plan another gathering soon." }
+    ],
+    "tasks": [
+      "Email a client to say the project delivery will be one week late and explain why.",
+      "Thank a colleague for covering my meeting yesterday.",
+      "Decline an invitation to speak at a conference next month.",
+      "Ask my manager for Friday off.",
+      "Write a LinkedIn post announcing that I've started a new role as Director of Operations.",
+      "Follow up with a vendor who hasn't sent an invoice we requested two weeks ago.",
+      "Welcome a new team member who starts on Monday.",
+      "Ask a former colleague if they would be a reference for me.",
+      "Reply to a customer complaint about a late delivery.",
+      "Remind the team that expense reports are due Friday.",
+      "Tell my landlord the heater has been broken for a week and I need it fixed by Friday.",
+      "Invite two colleagues to a planning meeting next Tuesday."
+    ]
+  },
+  {
+    "id": "sam",
+    "name": "Sam",
+    "about": "Terse engineer: short, direct, no greetings, specifics and numbers, dry humor.",
+    "samples": [
+      { "id": "sam-1", "context": "email", "text": "Deploy's blocked on the migration. Lock on the users table, ~40s under load. Moving it to the 2am window. No action needed unless you're shipping schema changes this week." },
+      { "id": "sam-2", "context": "casual", "text": "Running 10 late. Train stopped for 'signal issues' which I'm told is a lifestyle now." },
+      { "id": "sam-3", "context": "longform", "text": "We cut p95 latency from 820ms to 190ms. Three changes: cached the auth lookup, batched the N+1 on orders, dropped a JSON column nobody read. The cache did most of it. Write-up in the PR." },
+      { "id": "sam-4", "context": "social", "text": "Shipped search v2. Faster, fewer dumb results. Typo tolerance is on. Report the dumb results you still find." },
+      { "id": "sam-5", "context": "email", "text": "Can't make Thursday. Free Friday after 2. If it's just the budget question: yes, approve it, the numbers are fine." },
+      { "id": "sam-6", "context": "casual", "text": "Bought a standing desk. Have stood for 11 minutes total. Productivity unchanged. Back slightly better. Will report." }
+    ],
+    "tasks": [
+      "Tell the team the release is delayed to Monday because of a failing test.",
+      "Ask a coworker to review my pull request today if they can.",
+      "Text my friend that I'll be 15 minutes late to dinner.",
+      "Write a short post announcing that our app now supports dark mode.",
+      "Decline a meeting invite and suggest handling it over chat instead.",
+      "Ask my manager for a day off next Friday.",
+      "Reply to a recruiter that I'm not looking right now.",
+      "Explain to a non-technical colleague why the website was down this morning.",
+      "Congratulate a teammate on their promotion.",
+      "Tell my landlord the heater has been broken for a week and I need it fixed by Friday.",
+      "Invite the team to lunch on Thursday to celebrate the launch.",
+      "Ask IT to reset my laptop password."
+    ]
+  }
+]
