@@ -1,0 +1,11 @@
+{
+  "weights": {
+    "bias": 0.8651,
+    "distance": -1.8274,
+    "function_words": 1.0373,
+    "tells": -0.3499
+  },
+  "corpus": "enron.jsonl",
+  "authors": 137,
+  "heldout_auc": 0.683
+}

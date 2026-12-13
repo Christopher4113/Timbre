@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "web", "runtimeExecutable": "pnpm", "runtimeArgs": ["-C", "client", "dev"], "port": 3000 }
+    { "name": "web", "runtimeExecutable": "pnpm", "runtimeArgs": ["-C", "client", "dev"], "port": 3000 },
+    { "name": "ml", "runtimeExecutable": "uv", "runtimeArgs": ["--directory", "services/ml", "run", "--env-file", ".env", "uvicorn", "app.main:app", "--port", "8000"], "port": 8000 }
   ]
 }
