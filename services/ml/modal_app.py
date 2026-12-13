@@ -21,7 +21,8 @@ app = modal.App("timbre-ml", image=image)
 # Smallest container: the scorer is plain Python and takes milliseconds per request.
 # No warm container is kept (min_containers=0), so idle time costs nothing; the first
 # request after a quiet spell waits a second or two, which the app's background scoring absorbs.
-@app.function(secrets=[modal.Secret.from_name("timbre-ml")], cpu=0.25, memory=256, min_containers=0)
+# restrict_modal_access: the scorer never needs Modal's own API, so its containers can't call it.
+@app.function(secrets=[modal.Secret.from_name("timbre-ml")], cpu=0.25, memory=256, min_containers=0, restrict_modal_access=True)
 @modal.concurrent(max_inputs=20)
 @modal.asgi_app()
 def web():
