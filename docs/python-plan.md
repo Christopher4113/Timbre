@@ -142,6 +142,22 @@ The outcome is **one model for all drafts**, not a mix. If Haiku wins, nothing c
 2. **Then price:** the cheapest qualifier becomes `GENERATE_MODEL`. A cheaper model that's clearly worse never qualifies.
 3. **The 50/50 split ends** when round 2 does; afterwards everyone gets the winner.
 
+### Round 1 result (2026-12-13): keep Haiku
+
+`pnpm bakeoff`, 3 made-up personas × 12 tasks, every draft scored against the persona's own writing:
+
+| model | style score | vs Haiku (95% CI) | AI tells | avg words | median latency | $ per 1k drafts |
+|---|---|---|---|---|---|---|
+| Claude Haiku 5.5 | 0.488 | baseline | 6% | 59 | 1.1 s | $0.13 |
+| Gemma 4 26B-A4B | 0.447 | −0.041 ± 0.045 | 3% | 30 | 23.7 s* | n/a |
+| Gemma 4 31B | 0.450 | −0.038 ± 0.041 | 0% | 29 | 37.7 s* | n/a |
+
+\* Google AI Studio free tier; a paid host would be faster.
+
+- Gemma scores slightly lower, at the edge of noise. It does better on the formal persona and worse on the casual texter.
+- Haiku 5.5 costs about **$0.13 per 1,000 drafts**, so even a free open model would save almost nothing.
+- No open model clears "clearly cheaper and as good", so round 2 isn't needed. Re-run when a candidate is likely to beat Haiku on quality.
+
 This covers drafts only. Profile building stays on Opus. Keep `scripts/bakeoff.ts` and re-run it when a new candidate model appears; switching is one env var.
 
 ---

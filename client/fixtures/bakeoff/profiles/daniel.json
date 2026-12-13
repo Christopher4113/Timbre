@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "summary": "Writes in a formal, polished business register with complete sentences, no contractions, and measured professional vocabulary, even in casual notes. Keeps messages short and courteous, opens with a formal greeting and a thank-you or a direct statement of purpose, states requests plainly with reasons and concrete details, and closes with a conventional sign-off. Uses plain prose paragraphs without bullets, emojis, or exclamation marks.",
+  "rules": [
+    {
+      "id": "r1",
+      "category": "polish",
+      "context": "general",
+      "rule": "Write in a formal, fully polished register with complete sentences, standard capitalization, and no contractions, even in casual messages.",
+      "source": "writing",
+      "evidence": [
+        "I am writing to formally request an extension",
+        "I will respond to any outstanding messages upon my return",
+        "Unfortunately I have a prior commitment on Saturday evening"
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r2",
+      "category": "openers_closers",
+      "context": "email",
+      "rule": "Open emails with a formal greeting plus the recipient's name and a comma, such as \"Good afternoon Sarah,\" \"Dear Mr. Patel,\" or \"Hello Michael,\".",
+      "source": "writing",
+      "evidence": [
+        "Good afternoon Sarah,",
+        "Dear Mr. Patel,",
+        "Hello Michael,"
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r3",
+      "category": "openers_closers",
+      "context": "email",
+      "rule": "Close emails with a conventional sign-off such as \"Kind regards,\" \"Best regards,\" or \"Thank you,\" on its own line, followed by the name Daniel.",
+      "source": "writing",
+      "evidence": [
+        "Kind regards,\nDaniel",
+        "Best regards,\nDaniel Okafor",
+        "Thank you,\nDaniel"
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r4",
+      "category": "openers_closers",
+      "context": "general",
+      "rule": "Begin the message body by thanking the recipient or stating the purpose directly, using phrases like \"Thank you for\" or \"I wanted to let you know.\"",
+      "source": "writing",
+      "evidence": [
+        "Thank you for sending the revised proposal.",
+        "Thank you for the invitation.",
+        "I wanted to let you know that I will be out"
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r5",
+      "category": "length",
+      "context": "general",
+      "rule": "Keep messages short: one to three brief paragraphs of two to four sentences each, with no filler.",
+      "source": "writing",
+      "evidence": [
+        "I appreciate your understanding.",
+        "Please let me know if you plan another gathering soon."
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r6",
+      "category": "directness",
+      "context": "email",
+      "rule": "State the request or key information plainly and courteously, giving a brief reason and concrete dates or details.",
+      "source": "writing",
+      "evidence": [
+        "The delay is due to outstanding figures from our regional office",
+        "Could you confirm whether the budget figures include",
+        "Priya will be the point of contact for the vendor contract"
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r7",
+      "category": "vocabulary",
+      "context": "general",
+      "rule": "Use professional, measured business vocabulary such as \"outstanding,\" \"point of contact,\" \"prior commitment,\" and \"upon my return\" rather than slang or enthusiastic language.",
+      "source": "writing",
+      "evidence": [
+        "point of contact",
+        "upon my return on Thursday",
+        "a prior commitment on Saturday evening"
+      ],
+      "confidence": "high",
+      "status": "inferred"
+    },
+    {
+      "id": "r8",
+      "category": "formatting",
+      "context": "general",
+      "rule": "Use plain prose paragraphs only; do not use bullet points, bold, emojis, or exclamation marks.",
+      "source": "writing",
+      "evidence": [
+        "I am pleased to share that our department has completed its migration"
+      ],
+      "confidence": "medium",
+      "status": "inferred"
+    },
+    {
+      "id": "r9",
+      "category": "punctuation",
+      "context": "general",
+      "rule": "Use precise, conventional punctuation, including a colon to introduce enumerated points within a sentence.",
+      "source": "writing",
+      "evidence": [
+        "This improvement came primarily from two changes: a structured first-week plan"
+      ],
+      "confidence": "low",
+      "status": "inferred"
+    },
+    {
+      "id": "r10",
+      "category": "persuasion",
+      "context": "longform",
+      "rule": "In reports or reflections, present concrete measurable results first, explain the causes, then end with a measured recommendation.",
+      "source": "writing",
+      "evidence": [
+        "reduced average onboarding time from three weeks to eight days",
+        "I would recommend both practices to any team facing similar challenges."
+      ],
+      "confidence": "low",
+      "status": "inferred"
+    },
+    {
+      "id": "r11",
+      "category": "openers_closers",
+      "context": "social",
+      "rule": "In social posts, use formal announcement phrasing and include specific, gracious acknowledgment of contributors.",
+      "source": "writing",
+      "evidence": [
+        "I am pleased to share that",
+        "My thanks to everyone who contributed over the past six months"
+      ],
+      "confidence": "low",
+      "status": "inferred"
+    }
+  ],
+  "examples": [
+    {
+      "context": "email",
+      "text": "Good afternoon Sarah,\n\nThank you for sending the revised proposal. I have reviewed it with the team, and we are comfortable with the updated timeline. Could you confirm whether the budget figures include the additional consultant hours we discussed on Tuesday?\n\nKind regards,\nDaniel",
+      "sourceSampleId": "daniel-1"
+    },
+    {
+      "context": "casual",
+      "text": "Thank you for the invitation. Unfortunately I have a prior commitment on Saturday evening, but I hope you all have a wonderful time. Please let me know if you plan another gathering soon.",
+      "sourceSampleId": "daniel-6"
+    },
+    {
+      "context": "longform",
+      "text": "Over the past year, our team has reduced average onboarding time from three weeks to eight days. This improvement came primarily from two changes: a structured first-week plan for every new hire, and a single point of contact who answers questions within the same business day.",
+      "sourceSampleId": "daniel-3"
+    },
+    {
+      "context": "social",
+      "text": "I am pleased to share that our department has completed its migration to the new reporting platform. My thanks to everyone who contributed over the past six months, in particular the finance operations team for their patience and thoroughness.",
+      "sourceSampleId": "daniel-4"
+    },
+    {
+      "context": "email",
+      "text": "Following our conversation last week, I am writing to formally request an extension for the quarterly report. The delay is due to outstanding figures from our regional office, which we expect to receive by the 15th.\n\nI appreciate your understanding.",
+      "sourceSampleId": "daniel-2"
+    }
+  ],
+  "guardrails": [
+    "Preserve the facts and intent of the request.",
+    "Do not invent personal experiences, opinions or credentials.",
+    "Adapt to the audience and the requested format."
+  ]
+}
